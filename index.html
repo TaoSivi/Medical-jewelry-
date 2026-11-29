@@ -10695,6 +10695,27 @@ function jwiRange(){var d=new Date(),t=ymd(d.getTime()),pad=function(n){return (
  if(JWI.r==='pick'&&/^\d{4}-\d{2}$/.test(JWI.m)){var py=+JWI.m.slice(0,4),pm=+JWI.m.slice(5);return [JWI.m+'-01',JWI.m+'-'+pad(last(py,pm)),'ເດືອນ '+pm+'/'+py];}
  return [mk(y,m)+'-01',t,'ເດືອນນີ້ ('+m+'/'+y+')'];}
 function jwiSet(r,m){JWI.r=r;if(m!==undefined)JWI.m=m;render();}
+/* line icons for the Dashboard (same stroke style as the menu icons) */
+var JWI_IC={chart:'<path d="M3 3v18h18"/><path d="M7 15v3M12 10v8M17 6v12"/>',
+ brief:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/>',
+ user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+ bank:'<path d="M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 21h18"/>',
+ cash:'<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="3"/><path d="M6 12h.01M18 12h.01"/>',
+ rcpt:'<path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M9 8h6M9 12h6"/>',
+ down:'<path d="M3 7l6 6 4-4 8 8"/><path d="M21 11v6h-6"/>',
+ mega:'<path d="M3 11v2a1 1 0 0 0 1 1h3l6 4V6L7 10H4a1 1 0 0 0-1 1z"/><path d="M16 9a3 3 0 0 1 0 6M19 6a7 7 0 0 1 0 12"/>',
+ card:'<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/>',
+ bag:'<path d="M6 7h12l1 14H5z"/><path d="M9 7a3 3 0 0 1 6 0"/>',
+ trophy:'<path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v5M8 21h8M9 18h6"/>',
+ music:'<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
+ fb:'<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M15 8h-2a2 2 0 0 0-2 2v11M8.5 13H15"/>',
+ chat:'<path d="M21 12a8 8 0 0 1-12 7l-5 1 1-4a8 8 0 1 1 16-4z"/>',
+ store:'<path d="M3 9l2-5h14l2 5"/><path d="M3 9h18v1a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0z"/><path d="M5 13v8h14v-8"/>',
+ box:'<path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8M12 13v8"/>',
+ cart:'<circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.5 12h12L22 7H6"/>',
+ cam:'<path d="M4 7h3l2-3h6l2 3h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="4"/>',
+ truck:'<path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>'};
+function jwiI(k,col,sz){return '<svg viewBox="0 0 24 24" width="'+(sz||20)+'" height="'+(sz||20)+'" fill="none" stroke="'+(col||'currentColor')+'" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="flex:none;vertical-align:-4px">'+(JWI_IC[k]||'')+'</svg>';}
 function jwiCSS(){if(document.getElementById('jwiCss'))return;var st=document.createElement('style');st.id='jwiCss';st.textContent=
  '.jwi{padding:14px 16px 28px;max-width:1120px;margin:0 auto;min-width:0;overflow-x:hidden;width:100%;contain:inline-size}.jwi-top>div{min-width:0;max-width:100%}.jwi-seg{max-width:100%}.jwi-grid>*,.jwi-2>*,.jwi-3>*,.jwi-hero>*{min-width:0}.jwi>*{animation:jwiIn .55s cubic-bezier(.2,.8,.2,1) both}'+
  '.jwi>*:nth-child(2){animation-delay:.05s}.jwi>*:nth-child(3){animation-delay:.1s}.jwi>*:nth-child(4){animation-delay:.15s}.jwi>*:nth-child(5){animation-delay:.2s}.jwi>*:nth-child(6){animation-delay:.25s}.jwi>*:nth-child(7){animation-delay:.3s}'+
@@ -10760,38 +10781,38 @@ function renderJwInv(R){jwiCSS();var rg=jwiRange(),f0=jwiDay(rg[0]),f1=jwiDay(rg
  /* expenses donut */
  var cats=Object.keys(X.byCat).sort(function(a,b){return X.byCat[b]-X.byCat[a];}),acc=0;
  var cone=cats.map(function(k,i){var a=acc,b=acc+X.byCat[k]/(X.opex||1)*100;acc=b;return PAL[i%PAL.length]+' '+a.toFixed(2)+'% '+b.toFixed(2)+'%';}).join(',');
- var tops=Object.keys(top).sort(function(a,b){return top[b].a-top[a].a;}).slice(0,5),medal=['🥇','🥈','🥉','4','5'];
+ var tops=Object.keys(top).sort(function(a,b){return top[b].a-top[a].a;}).slice(0,5),medal=['1','2','3','4','5'],mcol=[['#fef3c7','#b45309'],['#f1f5f9','#475569'],['#ffedd5','#c2410c'],['#eaf5f4','#0A7E7A'],['#eaf5f4','#0A7E7A']];
  var payK=Object.keys(pay).sort(function(a,b){return pay[b]-pay[a];}),chK=Object.keys(ch).sort(function(a,b){return ch[b].a-ch[a].a;});
  var loss=X.net<0,wfT=Math.max(X.sales,X.cogs+X.opex)||1;
  R.innerHTML='<div class="jwi" data-notr>'+
-  '<div class="jwi-top"><div><h2>📊 Dashboard</h2><small>'+cesc(state.shopName||'')+' · '+rg[2]+' · '+rg[0].slice(8)+'/'+rg[0].slice(5,7)+' → '+rg[1].slice(8)+'/'+rg[1].slice(5,7)+(jwIsInv()?' · ເບິ່ງຢ່າງດຽວ':'')+'</small></div>'+
+  '<div class="jwi-top"><div><h2 style="display:flex;align-items:center;gap:8px">'+jwiI('chart','var(--tiff-deep)',24)+'Dashboard</h2><small>'+cesc(state.shopName||'')+' · '+rg[2]+' · '+rg[0].slice(8)+'/'+rg[0].slice(5,7)+' → '+rg[1].slice(8)+'/'+rg[1].slice(5,7)+(jwIsInv()?' · ເບິ່ງຢ່າງດຽວ':'')+'</small></div>'+
    '<div class="jwi-seg">'+seg('today','ມື້ນີ້')+seg('yday','ມື້ວານ')+seg('7d','7 ມື້')+seg('month','ເດືອນນີ້')+seg('lmonth','ເດືອນກ່ອນ')+'<input type="month" value="'+aesc(JWI.r==='pick'?JWI.m:'')+'" onchange="jwiSet(\'pick\',this.value)" title="ເລືອກເດືອນ"></div></div>'+
   '<div class="jwi-hero"><div style="position:relative;z-index:1"><div class="jwi-lbl">'+(loss?'ຂາດທຶນ':'ກຳໄລສຸດທິ')+'</div><div class="jwi-big">'+num(X.net)+'<span class="u">ກີບ</span></div>'+
     '<span class="jwi-pill">ອັດຕາກຳໄລ '+pct(X.net,X.sales)+'%</span>'+dlt(X.net,P.net)+(P.n||P.net?'<span style="font-size:12px;opacity:.8">ທຽບ '+nd+' ມື້ກ່ອນໜ້າ</span>':'')+
     '<div class="jwi-wf"><i style="width:'+pct(X.cogs,wfT)+'%;background:#fbbf24"></i><i style="width:'+pct(X.opex,wfT)+'%;background:#fb7185;animation-delay:.15s"></i><i style="width:'+(loss?0:pct(X.net,wfT))+'%;background:#4ade80;animation-delay:.3s"></i></div>'+
     '<div class="jwi-lg"><span><b style="background:#fbbf24"></b>ຕົ້ນທຶນ '+KIP(X.cogs)+'</span><span><b style="background:#fb7185"></b>ຄ່າໃຊ້ຈ່າຍ '+KIP(X.opex)+'</span><span><b style="background:#4ade80"></b>ກຳໄລ '+KIP(Math.max(0,X.net))+'</span></div></div>'+
    '<div class="jwi-pt"><div class="jwi-lbl">ສ່ວນແບ່ງກຳໄລ'+(+c.reserve?' · ກັນທຶນ '+(+c.reserve)+'%':'')+'</div>'+
-    '<div class="jwi-pr"><div class="jwi-av">💼</div><div><small>'+cesc(c.inv)+' · '+(+c.pInv||0)+'%</small><b>'+num(X.pI,' ₭')+'</b></div></div>'+
-    '<div class="jwi-pr"><div class="jwi-av">🧑‍💻</div><div><small>'+cesc(c.op)+' · '+(100-(+c.pInv||0))+'%</small><b>'+num(X.pO,' ₭')+'</b></div></div>'+
-    (X.reserve?'<div class="jwi-pr"><div class="jwi-av">🏦</div><div><small>ກັນທຶນໝູນວຽນ</small><b>'+num(X.reserve,' ₭')+'</b></div></div>':'')+
+    '<div class="jwi-pr"><div class="jwi-av">'+jwiI('brief','#fff')+'</div><div><small>'+cesc(c.inv)+' · '+(+c.pInv||0)+'%</small><b>'+num(X.pI,' ₭')+'</b></div></div>'+
+    '<div class="jwi-pr"><div class="jwi-av">'+jwiI('user','#fff')+'</div><div><small>'+cesc(c.op)+' · '+(100-(+c.pInv||0))+'%</small><b>'+num(X.pO,' ₭')+'</b></div></div>'+
+    (X.reserve?'<div class="jwi-pr"><div class="jwi-av">'+jwiI('bank','#fff')+'</div><div><small>ກັນທຶນໝູນວຽນ</small><b>'+num(X.reserve,' ₭')+'</b></div></div>':'')+
     (X.net>0?'':'<div style="font-size:12px;opacity:.9">ຊ່ວງນີ້ຍັງບໍ່ມີກຳໄລ — ຍັງບໍ່ແບ່ງ'+(loss?' · ຂາດທຶນຍົກໄປຫັກຊ່ວງຕໍ່ໄປ':'')+'</div>')+'</div></div>'+
   '<div class="jwi-grid">'+
-   '<div class="jwi-k"><div class="jwi-ic" style="background:#dcfce7">💰</div><small>ຍອດຂາຍ</small><b>'+num(X.sales)+'</b><div>'+dlt(X.sales,P.sales)+'<em>'+X.n+' ບິນ</em></div></div>'+
-   '<div class="jwi-k"><div class="jwi-ic" style="background:#e0f2fe">🧾</div><small>ສະເລ່ຍຕໍ່ບິນ</small><b>'+num(avg)+'</b><div>'+dlt(avg,P.n?P.sales/P.n:0)+'<em>ກຳໄລຂັ້ນຕົ້ນ '+pct(gross,X.sales)+'%</em></div></div>'+
-   '<div class="jwi-k"><div class="jwi-ic" style="background:#fee2e2">💸</div><small>ຄ່າໃຊ້ຈ່າຍ</small><b>'+num(X.opex)+'</b><div>'+dlt(X.opex,P.opex,1)+'<em>Ads '+KIP(X.ads)+'</em></div></div>'+
-   '<div class="jwi-k"><div class="jwi-ic" style="background:#fce7f3">📣</div><small>ROAS (ຂາຍ ÷ Ads)</small><b>'+(X.ads?(X.sales/X.ads).toFixed(2)+'×':'—')+'</b><div><em>'+(X.ads?'ໃຊ້ Ads 1 ກີບ ຂາຍໄດ້ '+(X.sales/X.ads).toFixed(1)+' ກີບ':'ຍັງບໍ່ມີຄ່າ Ads')+'</em></div></div></div>'+
+   '<div class="jwi-k"><div class="jwi-ic" style="background:#dcfce7">'+jwiI('cash','#16a34a')+'</div><small>ຍອດຂາຍ</small><b>'+num(X.sales)+'</b><div>'+dlt(X.sales,P.sales)+'<em>'+X.n+' ບິນ</em></div></div>'+
+   '<div class="jwi-k"><div class="jwi-ic" style="background:#e0f2fe">'+jwiI('rcpt','#0284c7')+'</div><small>ສະເລ່ຍຕໍ່ບິນ</small><b>'+num(avg)+'</b><div>'+dlt(avg,P.n?P.sales/P.n:0)+'<em>ກຳໄລຂັ້ນຕົ້ນ '+pct(gross,X.sales)+'%</em></div></div>'+
+   '<div class="jwi-k"><div class="jwi-ic" style="background:#fee2e2">'+jwiI('down','#dc2626')+'</div><small>ຄ່າໃຊ້ຈ່າຍ</small><b>'+num(X.opex)+'</b><div>'+dlt(X.opex,P.opex,1)+'<em>Ads '+KIP(X.ads)+'</em></div></div>'+
+   '<div class="jwi-k"><div class="jwi-ic" style="background:#fce7f3">'+jwiI('mega','#db2777')+'</div><small>ROAS (ຂາຍ ÷ Ads)</small><b>'+(X.ads?(X.sales/X.ads).toFixed(2)+'×':'—')+'</b><div><em>'+(X.ads?'ໃຊ້ Ads 1 ກີບ ຂາຍໄດ້ '+(X.sales/X.ads).toFixed(1)+' ກີບ':'ຍັງບໍ່ມີຄ່າ Ads')+'</em></div></div></div>'+
   '<div class="jwi-2"><div class="jwi-p jwi-ch"><h3>'+(nd===1?'ຍອດຂາຍລາຍຊົ່ວໂມງ':'ຍອດຂາຍລາຍວັນ')+'<small>ສູງສຸດ '+KIP(mx>1?mx:0)+'</small></h3>'+(X.n?svg+'<div class="jwi-ax">'+axis.map(function(a){return '<span>'+a+'</span>';}).join('')+'</div>':'<div class="jwi-empty">ຍັງບໍ່ມີການຂາຍໃນຊ່ວງນີ້</div>')+'</div>'+
    '<div class="jwi-p"><h3>ຄ່າໃຊ້ຈ່າຍ<small>'+KIP(X.opex)+' ກີບ</small></h3>'+(X.opex?'<div class="jwi-dn-w"><div class="jwi-donut" style="background:conic-gradient('+cone+')"><div><span><b>'+cats.length+'</b>ໝວດ</span></div></div><div class="jwi-leg">'+
     cats.map(function(k,i){return '<div><i style="background:'+PAL[i%PAL.length]+'"></i><span>'+cesc(k)+'</span><b>'+pct(X.byCat[k],X.opex)+'%</b></div>';}).join('')+'</div></div>':'<div class="jwi-empty">ຍັງບໍ່ມີຄ່າໃຊ້ຈ່າຍ</div>')+'</div></div>'+
-  '<div class="jwi-3"><div class="jwi-p"><h3>💳 ເງິນເຂົ້າ<small>ແຍກວິທີຈ່າຍ</small></h3>'+(payK.length?payK.map(function(k,i){return bar(cesc(k)+(k==='COD'?' 📦':''),pay[k],X.sales,k==='COD'?'#f59e0b':PAL[i%PAL.length],pct(pay[k],X.sales)+'%');}).join('')+
+  '<div class="jwi-3"><div class="jwi-p"><h3><span style="display:flex;gap:7px;align-items:center">'+jwiI('card','var(--tiff-deep)',18)+'ເງິນເຂົ້າ</span><small>ແຍກວິທີຈ່າຍ</small></h3>'+(payK.length?payK.map(function(k,i){return bar((k==='COD'?jwiI('truck','#ea580c',16)+' ':'')+cesc(k),pay[k],X.sales,k==='COD'?'#f59e0b':PAL[i%PAL.length],pct(pay[k],X.sales)+'%');}).join('')+
      (codAmt?'<div class="jwi-note" style="margin-top:6px">COD '+cod.length+' ບິນ: ເງິນຢູ່ບໍລິສັດຂົນສົ່ງ ຈົນກວ່າຈະໂອນໃຫ້ຮ້ານ</div>':''):'<div class="jwi-empty">—</div>')+'</div>'+
-   '<div class="jwi-p"><h3>🛍 ຊ່ອງທາງຂາຍ</h3>'+(chK.length?chK.map(function(k,i){var ic=/tiktok/i.test(k)?'🎵 ':/facebook/i.test(k)?'📘 ':/whats|line/i.test(k)?'💬 ':'🏪 ';return bar(ic+cesc(k),ch[k].a,X.sales,PAL[(i+3)%PAL.length],ch[k].n+' ບິນ');}).join(''):'<div class="jwi-empty">—</div>')+'</div>'+
-   '<div class="jwi-p"><h3>🏆 ສິນຄ້າຂາຍດີ</h3><div class="jwi-top5">'+(tops.length?tops.map(function(k,i){return '<div><span class="m">'+medal[i]+'</span><span>'+cesc(k)+'<small>'+top[k].q+' ຊິ້ນ</small></span><b>'+KIP(top[k].a)+'</b></div>';}).join(''):'<div class="jwi-empty" style="display:block">—</div>')+'</div></div></div>'+
+   '<div class="jwi-p"><h3><span style="display:flex;gap:7px;align-items:center">'+jwiI('bag','var(--tiff-deep)',18)+'ຊ່ອງທາງຂາຍ</span></h3>'+(chK.length?chK.map(function(k,i){var ic=jwiI(/tiktok/i.test(k)?'music':/facebook/i.test(k)?'fb':/whats|line/i.test(k)?'chat':'store','var(--muted)',16)+' ';return bar(ic+cesc(k),ch[k].a,X.sales,PAL[(i+3)%PAL.length],ch[k].n+' ບິນ');}).join(''):'<div class="jwi-empty">—</div>')+'</div>'+
+   '<div class="jwi-p"><h3><span style="display:flex;gap:7px;align-items:center">'+jwiI('trophy','var(--tiff-deep)',18)+'ສິນຄ້າຂາຍດີ</span></h3><div class="jwi-top5">'+(tops.length?tops.map(function(k,i){return '<div><span class="m" style="background:'+mcol[i][0]+';color:'+mcol[i][1]+'">'+medal[i]+'</span><span>'+cesc(k)+'<small>'+top[k].q+' ຊິ້ນ</small></span><b>'+KIP(top[k].a)+'</b></div>';}).join(''):'<div class="jwi-empty" style="display:block">—</div>')+'</div></div></div>'+
   '<div class="jwi-grid">'+
-   '<div class="jwi-k"><div class="jwi-ic" style="background:#ccfbf1">📦</div><small>ມູນຄ່າສະຕ໋ອກຄົງເຫຼືອ</small><b>'+num(X.stockCost)+'</b><div><em>ລາຄາຕົ້ນທຶນ · ດຽວນີ້</em></div></div>'+
-   '<div class="jwi-k"><div class="jwi-ic" style="background:#fef3c7">🛒</div><small>ຊື້ສິນຄ້າເຂົ້າສະຕ໋ອກ</small><b>'+num(X.skipStock)+'</b><div><em>ຊ່ວງນີ້ · ນັບເປັນທຶນ</em></div></div>'+
-   '<div class="jwi-k"><div class="jwi-ic" style="background:#ede9fe">📷</div><small>ອຸປະກອນຖ່າຍທຳ</small><b>'+num(X.equip)+'</b><div><em>'+(c.equipExp?'ຫັກເປັນຄ່າໃຊ້ຈ່າຍ':'ນັບເປັນຊັບສິນ')+'</em></div></div>'+
-   '<div class="jwi-k"><div class="jwi-ic" style="background:#ffedd5">🚚</div><small>ອໍເດີ COD</small><b>'+num(codAmt)+'</b><div><em>'+cod.length+' ບິນ ໃນຊ່ວງນີ້</em></div></div></div>'+
+   '<div class="jwi-k"><div class="jwi-ic" style="background:#ccfbf1">'+jwiI('box','#0A7E7A')+'</div><small>ມູນຄ່າສະຕ໋ອກຄົງເຫຼືອ</small><b>'+num(X.stockCost)+'</b><div><em>ລາຄາຕົ້ນທຶນ · ດຽວນີ້</em></div></div>'+
+   '<div class="jwi-k"><div class="jwi-ic" style="background:#fef3c7">'+jwiI('cart','#b45309')+'</div><small>ຊື້ສິນຄ້າເຂົ້າສະຕ໋ອກ</small><b>'+num(X.skipStock)+'</b><div><em>ຊ່ວງນີ້ · ນັບເປັນທຶນ</em></div></div>'+
+   '<div class="jwi-k"><div class="jwi-ic" style="background:#ede9fe">'+jwiI('cam','#7c3aed')+'</div><small>ອຸປະກອນຖ່າຍທຳ</small><b>'+num(X.equip)+'</b><div><em>'+(c.equipExp?'ຫັກເປັນຄ່າໃຊ້ຈ່າຍ':'ນັບເປັນຊັບສິນ')+'</em></div></div>'+
+   '<div class="jwi-k"><div class="jwi-ic" style="background:#ffedd5">'+jwiI('truck','#ea580c')+'</div><small>ອໍເດີ COD</small><b>'+num(codAmt)+'</b><div><em>'+cod.length+' ບິນ ໃນຊ່ວງນີ້</em></div></div></div>'+
   '<p class="jwi-note">ກຳໄລສຸດທິ = ຍອດຂາຍ − ຕົ້ນທຶນສິນຄ້າທີ່ຂາຍອອກ − ຄ່າໃຊ້ຈ່າຍ. ການຊື້ສິນຄ້າເຂົ້າສະຕ໋ອກ ບໍ່ນັບເປັນຄ່າໃຊ້ຈ່າຍ (ເປັນທຶນ ຕັດເປັນຕົ້ນທຶນຕອນຂາຍອອກ). % ▲▼ ທຽບກັບ '+nd+' ມື້ກ່ອນໜ້າ. ອັດຕາແບ່ງ ແລະ ກັນທຶນ ຕັ້ງໂດຍເຈົ້າຂອງ ທີ່ ລາຍງານ › ແບ່ງກຳໄລ.</p></div>';
  jwiAnim(R);}
 /* ===== ຂາຍອອນລາຍ: ຂໍ້ມູນຜູ້ຮັບ + ໃບຈ່າໜ້າກ່ອງ (ຮ້ານເຄື່ອງປະດັບ) ===== */
