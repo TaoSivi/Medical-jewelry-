@@ -5108,7 +5108,7 @@ function receivePayment(subsetIds,_ap){if(!can('pay')&&!_ap){if(state.payApprova
  _paySubset=(Array.isArray(subsetIds)&&subsetIds.length)?subsetIds.slice():null;
  doPayment();}
 function payItemsNow(){const t=state.tables[state.activeTable];if(!_paySubset)return t.items;return t.items.filter(function(it){return _paySubset.indexOf(it.id)>=0;});}
-function activePayTypes(){return (state.payTypes||PAYTYPES).filter(function(p){return !(state.payOff&&state.payOff[p])&&!(p==='ຕິດໜີ້'&&!modOn('debt'))&&!(p==='ກະເປົາລູກຄ້າ'&&!modOn('members'));}).concat((bizCur()==='hotel'&&modOn('htFnb')&&htPosGuests().length)?['ຕິດບິນຫ້ອງ']:[]);}
+function activePayTypes(){var _l=(state.payTypes||PAYTYPES).slice();if(typeof isJewel==='function'&&isJewel()&&_l.indexOf('COD')<0)_l.push('COD');return _l.filter(function(p){return !(state.payOff&&state.payOff[p])&&!(p==='ຕິດໜີ້'&&!modOn('debt'))&&!(p==='ກະເປົາລູກຄ້າ'&&!modOn('members'));}).concat((bizCur()==='hotel'&&modOn('htFnb')&&htPosGuests().length)?['ຕິດບິນຫ້ອງ']:[]);}
 function doPayment(){const items=payItemsNow(),base=grandTotalItems(items);var ap=activePayTypes();var _tt=state.tables[state.activeTable];payState={split:(!_paySubset&&_tt&&_tt.splitN>1)?_tt.splitN:0,grand:base,received:0,recvCurr:'LAK',recvAmt:0,type:ap[0]||(state.payTypes||PAYTYPES)[0],partial:!!_paySubset,parts:null,tip:0,redeem:0};renderPayment();}
 function payFeeNow(){var pct=(state.payFee&&+state.payFee[payState.type])||0;return Math.round(payState.grand*pct/100);}
 function payRedeemVal(){return Math.min((+payState.redeem||0)*(+state.pointValue||0),payState.grand);}
@@ -5151,7 +5151,7 @@ function renderPayment(){var g=payState.grand,curr=payState.recvCurr||'LAK',rl=p
   var mc=document.getElementById('mixcash');if(mc&&window.innerWidth>700){mc.focus();}return;}
  var due=payDue();rl=payRecvLAK();chg=rl-due;var fee=payFeeNow();var rv=payRedeemVal();var feePct=(state.payFee&&+state.payFee[payState.type])||0;
  var tt0=state.tables[state.activeTable];var mem0=(tt0&&tt0.memberId)?(state.customers||[]).find(function(x){return x.id===tt0.memberId;}):null;
- var isCredit=payState.type==='ຕິດໜີ້';var isWallet=payState.type==='ກະເປົາລູກຄ້າ';var isRoom=payState.type==='ຕິດບິນຫ້ອງ';
+ var isCredit=payState.type==='ຕິດໜີ້';var isWallet=payState.type==='ກະເປົາລູກຄ້າ';var isRoom=payState.type==='ຕິດບິນຫ້ອງ';var isCOD=payState.type==='COD';
    var nItems=payItemsNow().reduce(function(a,i){return a+(+i.qty||0);},0);
   var brk=[];brk.push('ສິນຄ້າ '+KIP(g));if(rv)brk.push('ແຕ້ມ −'+KIP(rv));if(payState.tip)brk.push('ທິບ +'+KIP(payState.tip));if(fee)brk.push('ຄ່າທຳນຽມ '+feePct+'% +'+KIP(fee));
   var seg=function(arr,cur,on){return '<div class="p2-seg">'+arr.map(function(a){return '<button class="'+(cur===a[0]?'on':'')+'" onclick="'+on(a[0])+'">'+a[1]+'</button>';}).join('')+'</div>';};
@@ -5163,6 +5163,8 @@ function renderPayment(){var g=payState.grand,curr=payState.recvCurr||'LAK',rl=p
     '<div class="p2-hint">ບໍ່ຮັບເງິນຕອນນີ້ — ຮັບຊຳລະພາຍຫຼັງທີ່ໜ້າ "ໜີ້ຄ້າງ"</div></div>';
   }else if(isRoom){if(!payState.roomBk)payState.roomBk=htRoomForTable(tt0?tt0.name:'')||'';
    left+='<div class="p2-box"><div class="p2-lbl">ຕິດບິນຫ້ອງຂອງ</div><select id="pay_room" onchange="payState.roomBk=this.value"><option value="">— ເລືອກແຂກທີ່ພັກຢູ່ —</option>'+htPosGuests().map(function(g){return '<option value="'+aesc(g.id)+'"'+(g.id===payState.roomBk?' selected':'')+'>ຫ້ອງ '+cesc(g.rooms)+' · '+cesc(g.name)+'</option>';}).join('')+'</select><div class="p2-hint">ບໍ່ຮັບເງິນດຽວນີ້ — ເຂົ້າບິນຫ້ອງ ຮັບເງິນຕອນ check-out</div></div>';
+  }else if(isCOD){
+   left+='<div class="p2-box"><div class="p2-lbl">📦 ເກັບເງິນປາຍທາງ (COD)</div><div class="p2-hint">ບໍ່ຮັບເງິນຕອນນີ້ — ບໍລິສັດຂົນສົ່ງເກັບ <b>'+KIP(due)+' ກີບ</b> ຈາກລູກຄ້າ ແລ້ວໂອນໃຫ້ຮ້ານ. ຕ້ອງໃສ່ຂໍ້ມູນຜູ້ຮັບ ທາງຂວາ.</div></div>';
   }else{
    left+='<div class="p2-rc"><div><small>ຮັບມາ</small><b id="pRecv">'+(payState.recvAmt>0?KIP(rl)+' ກີບ':'ພໍດີ')+'</b></div><div class="chg"><small>ເງິນທອນ</small><b id="pChg">'+(chg>0&&payState.recvAmt>0?KIP(chg):0)+' ກີບ</b></div></div>'+
     (isWallet?'<div class="p2-hint" style="color:'+(mem0&&(mem0.wallet||0)>=due?'var(--green)':'var(--red)')+'">ກະເປົາສະມາຊິກ: '+(mem0?cesc(mem0.name)+' · ມີ '+KIP(mem0.wallet||0)+' ກີບ':'ຍັງບໍ່ຕິດສະມາຊິກ — ກົດ "ກັບໄປແກ້ໄຂບິນ" ແລ້ວເລືອກລູກຄ້າ')+'</div>':
@@ -5170,7 +5172,7 @@ function renderPayment(){var g=payState.grand,curr=payState.recvCurr||'LAK',rl=p
     '<input id="recv" class="p2-in" type="number" inputmode="decimal" value="'+(payState.recvAmt||'')+'" oninput="payState.recvAmt=+this.value||0;updatePayChg()" placeholder="ຮັບມາຈັກ'+(curr==='LAK'?'ກີບ':curr)+' (ວ່າງ = ພໍດີ)'+(curr!=='LAK'?' · 1 '+curr+' = '+KIP(payRate())+' ກີບ':'')+'">'+
     '<div class="p2-quick">'+quick.map(function(v){return '<button onclick="payAdd('+v+')">+'+lbl(v)+'</button>';}).join('')+'<button class="exact" onclick="payExact()">✓ ພໍດີ</button><button class="clr" onclick="payClear()">ລ້າງ</button></div>');
   }
-  var right='<div class="p2-lbl">ປະເພດການຈ່າຍ</div><div class="p2-types">'+activePayTypes().map(function(pt){return '<button class="'+(payState.type===pt?'on':'')+'" onclick="payState.type=\''+pt.replace(/'/g,"\\'")+'\';renderPayment()">'+cesc(pt)+((state.payFee&&+state.payFee[pt])?' <small>+'+(+state.payFee[pt])+'%</small>':'')+'</button>';}).join('')+'</div>'+
+  var right=shipPayHTML(mem0)+'<div class="p2-lbl">ປະເພດການຈ່າຍ</div><div class="p2-types">'+activePayTypes().map(function(pt){return '<button class="'+(payState.type===pt?'on':'')+'" onclick="payState.type=\''+pt.replace(/'/g,"\\'")+'\';renderPayment()">'+cesc(pt)+((state.payFee&&+state.payFee[pt])?' <small>+'+(+state.payFee[pt])+'%</small>':'')+'</button>';}).join('')+'</div>'+
    '<div class="p2-lbl">ທິບພະນັກງານ <small>ບໍ່ນັບເປັນຍອດຂາຍ</small></div>'+
    '<div class="p2-seg">'+[0,5000,10000,20000].map(function(tv){return '<button class="'+((payState.tip||0)===tv?'on':'')+'" onclick="payState.tip='+tv+';renderPayment()">'+(tv===0?'ບໍ່ມີ':KIP(tv))+'</button>';}).join('')+'<button class="'+([0,5000,10000,20000].indexOf(payState.tip||0)<0?'on':'')+'" onclick="tipCustom()">ອື່ນໆ</button></div>'+
    ((mem0&&state.pointRedeem!==false&&(mem0.points||0)>0&&!isCredit)?'<div class="p2-lbl">ໃຊ້ແຕ້ມ <small>ມີ '+mem0.points+' ★ · 1★ = '+KIP(state.pointValue||0)+'</small></div><div class="p2-seg">'+[0,10,20,50].filter(function(n){return n<=(mem0.points||0)||n===0;}).map(function(n){return '<button class="'+((payState.redeem||0)===n?'on':'')+'" onclick="payState.redeem='+n+';renderPayment()">'+(n===0?'ບໍ່ໃຊ້':n+'★')+'</button>';}).join('')+'<button onclick="redeemCustom('+mem0.points+')">ອື່ນໆ</button></div>':'')+
@@ -5232,6 +5234,7 @@ function finishPayment(){var _wsB=mpWsOn()?1:0;mpWs=false;const t=state.tables[s
   _gcC=(state.giftCards||[]).find(function(x){return x.id===payState.gc.id;});var _ga=gcAvail(_gcC);
   if(!_ga.ok||_ga.bal<payState.gc.amt){toast('ຍອດບັດບໍ່ພໍ — '+(_ga.why||('ເຫຼືອ '+KIP(_ga.bal))));return;}
   _gcU=Math.min(+payState.gc.amt||0,goodsNet);}
+ var _ship=shipRead(mixed?((payParts.filter(function(p){return p.type==='COD';})[0]||{}).amt||0):(payState.type==='COD'?due:0));if(_ship&&_ship.err){toast(_ship.err);return;}
  payState.done=true;
  state.receiptSeq++;const rno=String(state.receiptSeq).padStart(10,'0');
  var _sub=billItems.reduce(function(s,i){return s+lineTotal(i);},0);
@@ -5240,6 +5243,7 @@ function finishPayment(){var _wsB=mpWsOn()?1:0;mpWs=false;const t=state.tables[s
  if(payState.split>1)bill.split={n:payState.split,per:Math.ceil(bill.total/payState.split)};if(payParts)bill.payParts=payParts;if(payState.partial)bill.partial=true;if(mem)bill.memberId=mem.id;if(_wsB)bill.ws=1;if(payState.tip>0)bill.tip=payState.tip;if(fee>0)bill.cardFee=fee;
  if(redeemPts>0){bill.pointsUsed=redeemPts;bill.pointRedeemed=redeemVal;}
  if(payState.apBy)bill.apBy=payState.apBy;
+ if(_ship)bill.ship=_ship;
  var _pcs=(t.pcodes||[]).filter(function(c){var pp=(state.promos||[]).find(function(x){return x.code===c;});return pp&&billItems.some(function(i){return i.promo&&String(i.promo).split(' + ').indexOf(pp.name)>=0;});});if(_pcs.length)bill.pcodes=_pcs;
  if(_gcU>0){bill.gc={id:_gcC.id,code:_gcC.code,amt:_gcU};var _gr=goodsNet-_gcU+(payState.tip||0)+fee;
   if(_gr>0){bill.payParts=[{type:'ບັດຂອງຂວັນ',amt:_gcU},{type:payState.type,amt:_gr}];bill.pay='ປະສົມ (ບັດຂອງຂວັນ+'+payState.type+')';}else{bill.pay='ບັດຂອງຂວັນ';}
@@ -10677,6 +10681,55 @@ function jwCertHTML(b){var rows=(b.items||[]).map(function(i){var m=findMenu(i.c
   '<div class="sg"><div>ລາຍເຊັນລູກຄ້າ</div><div>ລາຍເຊັນ / ກາປະທັບຮ້ານ</div></div></div></body></html>';}
 function jwCertPrint(rno){var b=(state.bills||[]).find(function(x){return x.receipt===rno;});if(!b)return;var w=window.open('','_blank');if(!w){toast('ເບຣາວເຊີບລັອກໜ້າຕ່າງ — ອະນຸຍາດ popup');return;}w.document.write(jwCertHTML(b).replace('</body>','<script>window.onload=function(){setTimeout(function(){window.print();},500)}<\/script></body>'));w.document.close();}
 function jwBillHas(b){return isJewel()&&(b.items||[]).some(function(i){return jwInfo(findMenu(i.code));});}
+/* ===== ຂາຍອອນລາຍ: ຂໍ້ມູນຜູ້ຮັບ + ໃບຈ່າໜ້າກ່ອງ (ຮ້ານເຄື່ອງປະດັບ) ===== */
+var SHIP_COURIERS=['ອານຸສິດ','HAL','ມີໄຊ','ຮຸ່ງອາລຸນ','ສົ່ງເອງ / Rider','ອື່ນໆ'],SHIP_CH=['TikTok','Facebook','WhatsApp / LINE','ໜ້າຮ້ານ'];
+function shipPayHTML(mem){if(!(typeof isJewel==='function'&&isJewel()))return '';var sh=payState.ship;
+ if(!sh||!sh.on)return '<div class="p2-links" style="margin-bottom:8px"><button onclick="shipToggle(1)">📦 ຂາຍອອນລາຍ / ຈັດສົ່ງ</button></div>';
+ var sel=function(k,arr){return '<select onchange="shipSet(\''+k+'\',this.value)" style="flex:1;min-width:0">'+arr.map(function(x){return '<option'+(sh[k]===x?' selected':'')+'>'+cesc(x)+'</option>';}).join('')+'</select>';};
+ var inp=function(k,ph,type,extra){return '<input id="sh_'+k+'" type="'+(type||'text')+'" value="'+aesc(sh[k]||'')+'" placeholder="'+aesc(ph)+'" oninput="shipSet(\''+k+'\',this.value)"'+(extra||'')+' style="width:100%;margin-top:5px">';};
+ return '<div class="p2-box" data-notr style="margin-bottom:8px"><div class="p2-lbl" style="display:flex;justify-content:space-between;align-items:center">📦 ຂາຍອອນລາຍ — ຜູ້ຮັບ <button class="btn-sm" onclick="shipToggle(0)" style="background:var(--muted)">ເອົາອອກ</button></div>'+
+  '<div style="display:flex;gap:6px">'+sel('ch',SHIP_CH)+sel('courier',SHIP_COURIERS)+'</div>'+
+  inp('phone','ເບີໂທຜູ້ຮັບ *','tel',' inputmode="tel" onchange="shipFillByPhone()"')+inp('name','ຊື່ຜູ້ຮັບ *')+
+  '<textarea id="sh_addr" rows="2" placeholder="ບ້ານ, ເມືອງ, ແຂວງ / ສາຂາຂົນສົ່ງ *" oninput="shipSet(\'addr\',this.value)" style="width:100%;margin-top:5px">'+cesc(sh.addr||'')+'</textarea>'+
+  inp('note','ໝາຍເຫດ (ບໍ່ບັງຄັບ) — ເຊັ່ນ ລະວັງແຕກ, ໂທກ່ອນສົ່ງ')+
+  '<div class="p2-hint">ລູກຄ້າຍັງບໍ່ຈ່າຍ → ເລືອກປະເພດການຈ່າຍ <b>COD</b> · ຈ່າຍໂອນແລ້ວ → ເລືອກ ໂອນ</div></div>';}
+function shipToggle(on){if(!payState)return;if(on){var t=state.tables[state.activeTable],mem=(t&&t.memberId)?(state.customers||[]).find(function(x){return x.id===t.memberId;}):null;
+  payState.ship=payState.ship||{ch:SHIP_CH[0],courier:SHIP_COURIERS[0],name:mem?mem.name||'':'',phone:mem?mem.phone||'':'',addr:mem?mem.addr||'':'',note:''};payState.ship.on=true;}
+ else if(payState.ship){payState.ship.on=false;if(payState.type==='COD')payState.type=activePayTypes()[0];}renderPayment();}
+function shipSet(k,v){if(payState&&payState.ship)payState.ship[k]=v;}
+/* ເບີໂທເຄີຍສັ່ງແລ້ວ → ເຕີມຊື່ / ທີ່ຢູ່ ໃຫ້ (ສະເພາະຊ່ອງທີ່ວ່າງ) */
+function shipFillByPhone(){var sh=payState&&payState.ship;if(!sh)return;var ph=String(sh.phone||'').replace(/\D/g,'');if(ph.length<6)return;var hit=null,B=state.bills||[];
+ for(var i=B.length-1;i>=0&&!hit;i--){var x=B[i].ship;if(x&&String(x.phone||'').replace(/\D/g,'')===ph)hit={name:x.name,addr:x.addr};}
+ if(!hit){var c=(state.customers||[]).find(function(m){return String(m.phone||'').replace(/\D/g,'')===ph;});if(c)hit={name:c.name,addr:c.addr};}
+ if(!hit)return;var f=0;['name','addr'].forEach(function(k){if(!sh[k]&&hit[k]){sh[k]=hit[k];var el=document.getElementById('sh_'+k);if(el)el.value=hit[k];f=1;}});if(f)toast('ເຕີມຂໍ້ມູນລູກຄ້າເກົ່າແລ້ວ');}
+/* ອ່ານ + ກວດ ຕອນກົດຈ່າຍ; cod = ຈຳນວນທີ່ບໍລິສັດຂົນສົ່ງຕ້ອງເກັບ */
+function shipRead(cod){var sh=payState&&payState.ship;if(!sh||!sh.on){return cod>0?{err:'ຈ່າຍແບບ COD ຕ້ອງໃສ່ຂໍ້ມູນຜູ້ຮັບ — ກົດ "📦 ຂາຍອອນລາຍ / ຈັດສົ່ງ"'}:null;}
+ var o={ch:String(sh.ch||''),courier:String(sh.courier||''),name:String(sh.name||'').trim().slice(0,80),phone:String(sh.phone||'').trim().slice(0,40),addr:String(sh.addr||'').trim().slice(0,300),note:String(sh.note||'').trim().slice(0,200),cod:Math.max(0,Math.round(+cod||0))};
+ if(!o.name||!o.phone||!o.addr)return {err:'ໃສ່ ຊື່, ເບີໂທ ແລະ ທີ່ຢູ່ ຜູ້ຮັບ ໃຫ້ຄົບ'};return o;}
+function shipLabelHTML(b,bc){var s=b.ship||{},d=new Date(b.ts),fd=('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2)+'/'+d.getFullYear();
+ var items=(b.items||[]).map(function(i){return cesc(i.name)+(i.qty>1?' ×'+i.qty:'');}).join(', '),n=(b.items||[]).reduce(function(a,i){return a+(+i.qty||0);},0);
+ var size=(function(){try{return localStorage.getItem('shipLblSize')||'100x150';}catch(e){return '100x150';}})();
+ return '<!doctype html><html><head><meta charset="utf-8"><title>ໃບຈ່າໜ້າ '+cesc(b.receipt)+'</title><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Lao:wght@400;700;800&display=swap" rel="stylesheet"><style id="pg"></style><style>'+
+  '*{box-sizing:border-box}body{font-family:"Phetsalath OT","Noto Sans Lao",sans-serif;color:#000;margin:0;background:#e5e7eb}'+
+  '.bar{display:flex;gap:6px;justify-content:center;padding:8px;font-size:14px}.bar button{padding:8px 14px;border-radius:8px;border:1px solid #888;background:#fff;font:inherit;cursor:pointer}.bar button.on{background:#111;color:#fff}'+
+  '.lb{background:#fff;margin:0 auto 16px;border:2px solid #000;padding:3mm}.s100 .lb{width:100mm;min-height:150mm;font-size:13px}.s80 .lb{width:72mm;font-size:11.5px;border-width:1px;padding:2mm}'+
+  '.sec{border-bottom:1.5px dashed #000;padding:2mm 0}.sec:last-child{border:0}.k{font-size:.8em;font-weight:700;letter-spacing:.04em}'+
+  '.to .nm{font-size:1.5em;font-weight:800;line-height:1.25}.to .ph{font-size:2em;font-weight:800;letter-spacing:.03em;line-height:1.2}.to .ad{font-size:1.2em;font-weight:700;line-height:1.35;white-space:pre-wrap}'+
+  '.cod{border:3px solid #000;text-align:center;padding:2mm;margin:2mm 0;font-weight:800}.cod b{display:block;font-size:2em;line-height:1.15}.paid{border:2px solid #000;text-align:center;padding:1.5mm;margin:2mm 0;font-weight:800;font-size:1.3em}'+
+  '.row{display:flex;justify-content:space-between;gap:6px}.bc{text-align:center}.bc svg{width:100%;height:12mm}.sm{font-size:.85em}'+
+  '@media print{body{background:#fff}.bar{display:none}.lb{margin:0;border:0}}</style></head><body class="s'+(size==='80'?'80':'100')+'">'+
+  '<div class="bar"><button data-s="100x150" onclick="sz(this.dataset.s)">100×150 mm</button><button data-s="80" onclick="sz(this.dataset.s)">ເຄື່ອງພິມບິນ 80 mm</button><button onclick="window.print()">🖨 ພິມ</button></div>'+
+  '<div class="lb"><div class="sec sm"><span class="k">ຜູ້ສົ່ງ</span> <b>'+cesc(state.shopName||'')+'</b>'+(state.shopPhone?' · ໂທ '+cesc(state.shopPhone):'')+(state.shopAddr?'<br>'+cesc(state.shopAddr):'')+'</div>'+
+  '<div class="sec to"><div class="k">ຜູ້ຮັບ</div><div class="nm">'+cesc(s.name||'')+'</div><div class="ph">'+cesc(s.phone||'')+'</div><div class="ad">'+cesc(s.addr||'')+'</div></div>'+
+  '<div class="sec">'+(s.cod>0?'<div class="cod">ເກັບເງິນປາຍທາງ COD<b>'+KIP(s.cod)+' ກີບ</b></div>':'<div class="paid">✔ ຈ່າຍແລ້ວ — ບໍ່ເກັບເງິນ</div>')+
+  '<div class="row"><span>ຂົນສົ່ງ: <b>'+cesc(s.courier||'')+'</b></span><span>'+cesc(s.ch||'')+'</span></div>'+(s.note?'<div style="margin-top:1mm"><b>ໝາຍເຫດ:</b> '+cesc(s.note)+'</div>':'')+'</div>'+
+  '<div class="sec sm"><b>'+n+' ຊິ້ນ:</b> '+items+'</div>'+
+  '<div class="sec bc">'+(bc||'')+'<div class="row sm"><span>ບິນ '+cesc(b.receipt)+'</span><span>'+fd+'</span></div></div></div>'+
+  '<script>function sz(v){try{localStorage.setItem("shipLblSize",v)}catch(e){}document.body.className=v==="80"?"s80":"s100";document.getElementById("pg").textContent=v==="80"?"@page{size:80mm auto;margin:0}":"@page{size:100mm 150mm;margin:0}";[].forEach.call(document.querySelectorAll(".bar button[data-s]"),function(x){x.classList.toggle("on",x.dataset.s===v)});}sz("'+(size==='80'?'80':'100x150')+'");window.onload=function(){setTimeout(function(){window.print()},500)};<\/script></body></html>';}
+function shipLabelPrint(rno){var b=(state.bills||[]).find(function(x){return x.receipt===rno;});if(!b||!b.ship){toast('ບິນນີ້ບໍ່ມີຂໍ້ມູນຈັດສົ່ງ');return;}
+ var w=window.open('','_blank');if(!w){toast('ເບຣາວເຊີບລັອກໜ້າຕ່າງ — ອະນຸຍາດ popup');return;}
+ var go=function(){var bc='';try{bc=lbSvg(b.receipt)||'';}catch(e){}w.document.write(shipLabelHTML(b,bc));w.document.close();};
+ if(typeof lbLoadJsb==='function'){var done=0;lbLoadJsb(function(){if(!done){done=1;go();}});setTimeout(function(){if(!done){done=1;go();}},2500);}else go();}
 (function(){var cp=function(r,v,ac){var p=PERMS[r]||{view:[],act:[]};return {view:p.view.concat(v||[]),act:p.act.concat(ac||[])};};
  BIZ.hotel={name:'ST Hotel (ບ້ານພັກ / ໂຮງແຮມ / ລີສອດ)',ico:'🏨',desc:'ຫ້ອງ & ລາຄາ, ການຈອງ, ຕ້ອນຮັບ, ບິນຫ້ອງ, ແມ່ບ້ານ + ຮ້ານອາຫານ/ບາ — ທຸກສ່ວນເປັນໂມດູນ ເປີດ/ປິດໄດ້',
   labels:{owner:'ເຈົ້າຂອງທີ່ພັກ',manager:'ຜູ້ຈັດການ',cashier:'ຕ້ອນຮັບ (Front desk)',waiter:'ພະນັກງານຮ້ານອາຫານ',kitchen:'ຄົວ',bar:'ບາ',storekeeper:'ແມ່ບ້ານ & ນາຍສາງຜ້າ',purchasing:'ຊ່າງ & ຈັດຊື້'},
@@ -14328,7 +14381,7 @@ function doRefund(rno){var b=(state.bills||[]).find(function(x){return x.receipt
  save();closeModal();render();showSuccess('ຄືນເງິນແລ້ວ',rno+' · '+KIP(amt)+' ກີບ');}
 function billKeyedHTML(b){var g={};billItemShares(b).forEach(function(r){var k=itemBy(r.it,b)+'|'+itemShiftName(r.it,b);if(!g[k])g[k]={who:itemBy(r.it,b),sh:itemShiftName(r.it,b),items:[],amt:0};g[k].items.push(r.it.qty+'× '+r.it.name);g[k].amt+=r.amt;});var ks=Object.keys(g);
  return '<div class="keyed"><div class="keyed-t">ໃຜຄີລາຍການ <small>(ສະເພາະພະນັກງານ · ບໍ່ພິມໃນໃບບິນ)</small> · ຮັບເງິນໂດຍ <b>'+cesc(b.by||String(b.cashier||'').split(' - ').pop()||'-')+'</b></div>'+ks.map(function(k){var x=g[k];return '<div class="keyed-r"><b>'+cesc(x.who)+'</b>'+(x.sh?'<span class="tag">'+cesc(x.sh)+'</span>':'')+'<span class="keyed-i">'+cesc(x.items.join(', '))+'</span><b class="keyed-a">'+KIP(x.amt)+'</b></div>';}).join('')+'</div>';}
-function previewReceipt(rno){var b=(state.bills||[]).find(function(x){return x.receipt===rno;});if(!b){toast('ບໍ່ພົບບິນ');return;}__rcptHTML=buildReceiptHTML(b);openModal('<h2>ໃບບິນ '+rno+'</h2><div style="text-align:center;max-height:58vh;overflow:auto;background:#f1f5f9;padding:10px;border-radius:10px"><div class="rcpt-prev">'+__rcptHTML+'</div></div>'+billKeyedHTML(b)+'<div class="modal-btns" style="flex-wrap:wrap"><button class="btn-cancel" onclick="closeModal()">ປິດ</button>'+(bizCur()==='medical'?'':'<button class="btn-ok" onclick="invoiceOpen(\''+rno+'\')">ໃບກຳກັບ</button><button class="btn-ok" onclick="shareReceipt(\''+rno+'\')">ສົ່ງບິນ</button>')+(jwBillHas(b)?'<button class="btn-ok" onclick="jwCertPrint(\''+rno+'\')">💍 ໃບຮັບປະກັນ</button>':'')+'<button class="btn-ok grad" onclick="printLast()"> ພິມ</button></div>');renderRcptQRIn(document.getElementById('modalRoot'));}
+function previewReceipt(rno){var b=(state.bills||[]).find(function(x){return x.receipt===rno;});if(!b){toast('ບໍ່ພົບບິນ');return;}__rcptHTML=buildReceiptHTML(b);openModal('<h2>ໃບບິນ '+rno+'</h2><div style="text-align:center;max-height:58vh;overflow:auto;background:#f1f5f9;padding:10px;border-radius:10px"><div class="rcpt-prev">'+__rcptHTML+'</div></div>'+billKeyedHTML(b)+'<div class="modal-btns" style="flex-wrap:wrap"><button class="btn-cancel" onclick="closeModal()">ປິດ</button>'+(bizCur()==='medical'?'':'<button class="btn-ok" onclick="invoiceOpen(\''+rno+'\')">ໃບກຳກັບ</button><button class="btn-ok" onclick="shareReceipt(\''+rno+'\')">ສົ່ງບິນ</button>')+(jwBillHas(b)?'<button class="btn-ok" onclick="jwCertPrint(\''+rno+'\')">💍 ໃບຮັບປະກັນ</button>':'')+(b.ship?'<button class="btn-ok" onclick="shipLabelPrint(\''+rno+'\')">📦 ໃບຈ່າໜ້າກ່ອງ</button>':'')+'<button class="btn-ok grad" onclick="printLast()"> ພິມ</button></div>');renderRcptQRIn(document.getElementById('modalRoot'));}
 /* ===== ໃບກຳກັບພາສີ (ບໍລິສັດ) + ສົ່ງບິນທາງ WhatsApp/ແຊຣ໌ ===== */
 function invParty(b){if(b.inv)return b.inv;var m=b.memberId?(state.customers||[]).find(function(x){return x.id===b.memberId;}):null;return m?{co:m.co||m.name||'',tax:m.tax||'',addr:m.addr||''}:{co:'',tax:'',addr:''};}
 function buildInvoiceHTML(b,party){party=party||invParty(b);var w58=(+state.paperW===58),vp=+state.vatPct||0,vat=vp?Math.round(b.total-b.total/(1+vp/100)):0,net=b.total-vat,sub=b.items.reduce(function(s,i){return s+lineTotal(i);},0),adj=Math.round(net-sub);
@@ -14350,7 +14403,7 @@ function receiptText(b){var L=[state.shopName||'Medical Jewelry'];if(state.shopA
  (b.items||[]).forEach(function(i){L.push(i.qty+' × '+i.name+'  '+KIP(lineTotal(i)));});L.push('','ລວມ: '+KIP(b.total)+' ກີບ ('+b.pay+')','ຂອບໃຈທີ່ໃຊ້ບໍລິການ');return L.join('\n');}
 function shareReceipt(rno){var b=(state.bills||[]).find(function(x){return x.receipt===rno;});if(!b){toast('ບໍ່ພົບບິນ');return;}var t=receiptText(b),m=b.memberId?(state.customers||[]).find(function(x){return x.id===b.memberId;}):null,num=(m&&m.phone)?dbWaNum(m.phone):'';
  if(!num&&navigator.share){navigator.share({text:t}).catch(function(){});return;}window.open('https://wa.me/'+num+'?text='+encodeURIComponent(t),'_blank');}
-function showPaidModal(rno,chg,pay){setTimeout(function(){try{confetti();}catch(e){}},120);document.getElementById('modalRoot').innerHTML='<div class="overlay" onpointerdown="ovDown(event,this)" onclick="ovClick(event,this)" oninput="ovDirty(this)"><div class="modal success"><div class="checkwrap"><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="24"/><path d="M14 27l8 7 16-17"/></svg></div><h2>ຊຳລະສຳເລັດ!</h2><p class="ssub">ບິນ '+rno+' · '+pay+' · ເງິນທອນ '+KIP(chg)+' ກີບ</p><div class="modal-btns" style="margin-top:14px"><button class="btn-cancel" onclick="closeModal()">ປິດ</button><button class="btn-ok grad" onclick="previewReceipt(\''+rno+'\')"> ພິມໃບບິນ</button></div></div></div>';}
+function showPaidModal(rno,chg,pay){setTimeout(function(){try{confetti();}catch(e){}},120);document.getElementById('modalRoot').innerHTML='<div class="overlay" onpointerdown="ovDown(event,this)" onclick="ovClick(event,this)" oninput="ovDirty(this)"><div class="modal success"><div class="checkwrap"><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="24"/><path d="M14 27l8 7 16-17"/></svg></div><h2>ຊຳລະສຳເລັດ!</h2><p class="ssub">ບິນ '+rno+' · '+pay+' · ເງິນທອນ '+KIP(chg)+' ກີບ</p><div class="modal-btns" style="margin-top:14px"><button class="btn-cancel" onclick="closeModal()">ປິດ</button>'+(((state.bills||[]).find(function(x){return x.receipt===rno;})||{}).ship?'<button class="btn-ok" onclick="shipLabelPrint(\''+rno+'\')">📦 ໃບຈ່າໜ້າກ່ອງ</button>':'')+'<button class="btn-ok grad" onclick="previewReceipt(\''+rno+'\')"> ພິມໃບບິນ</button></div></div></div>';}
 function loadLogo(inp){var f=inp.files&&inp.files[0];if(!f)return;var r=new FileReader();r.onload=function(e){var img=new Image();img.onload=function(){var mx=260,sc=Math.min(1,mx/img.width);var c=document.createElement('canvas');c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);c.getContext('2d').drawImage(img,0,0,c.width,c.height);state.shopLogo=c.toDataURL('image/png');save();render();showSuccess('ປ່ຽນໂລໂກ້ແລ້ວ!');};img.src=e.target.result;};r.readAsDataURL(f);}
 function removeLogo(){state.shopLogo='';save();render();toast('ລຶບໂລໂກ້ແລ້ວ');}
 function saveReceiptSettings(){state.shopAddr=document.getElementById('ad_addr').value||'';state.shopPhone=document.getElementById('ad_phone').value||'';state.rateTHB=+document.getElementById('ad_thb').value||0;state.rateUSD=+document.getElementById('ad_usd').value||0;state.paperW=+document.getElementById('ad_paper').value||80;save();render();showSuccess('ບັນທຶກໃບບິນແລ້ວ!');}
