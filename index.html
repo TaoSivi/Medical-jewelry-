@@ -3343,6 +3343,7 @@ html[data-biz="medical"] body #app:not(.cust) .ordbar .cats>.cat{flex:0 0 auto}
     <button class="navitem" data-v="tables"><span class="ic"></span> ສັ່ງອາຫານ <span class="live">LIVE</span></button>
     <button class="navitem" data-v="menu"><span class="ic"></span> ເມນູ</button>
     <button class="navitem" data-v="mprod"><span class="ic"></span> ສິນຄ້າ</button>
+    <button class="navitem" data-v="jword"><span class="ic"></span> ຂາຍອອນລາຍ (ຈັດສົ່ງ)</button>
     <button class="navitem" data-v="resv"><span class="ic"></span> ຈອງໂຕະ <span class="live" id="rvBadge" style="display:none;background:#8b5cf6"></span></button>
     <button class="navitem" data-v="delivery"><span class="ic"></span> Delivery</button>
     <button class="navitem" data-v="chat"><span class="ic"></span> ແຊັດລູກຄ້າ <span class="live" id="chatBadge" style="display:none;background:#ef4444"></span></button>
@@ -3434,7 +3435,7 @@ function modOn(k){return !(state&&state.modules&&state.modules[k]===false);}
 function can(a){var u=curUser();if(!u)return false;if(jwIsInv())return false;if(!PERMS[u.role])return true;var o=u.perm&&u.perm.a;if(o&&Object.prototype.hasOwnProperty.call(o,a))return !!o[a];return roleCan(u.role,a);}
 var BIZ_ONLY_VIEW={mprod:'mart',htRooms:'hotel',htCal:'hotel',htDesk:'hotel',htHk:'hotel',htSvc:'hotel'};
 function bizOnlyView(k){var m=BIZ_ONLY_VIEW[k];return !!m&&!(state&&state.bizType===m);}
-function canView(v){var u=curUser();if(!u)return false;if(v==='guide')return true;if(v==='jwinv')return !!(typeof isJewel==='function'&&isJewel())&&(jwIsInv()||canView('reports'));if(jwIsInv())return false;if(v==='prod')return canView('req')||canView('stock');if(v==='kprep')return canView('kitchen')||canView('bar');if(v==='order'||v==='menu')v='tables';if(v==='xfer')v='transfer';if(v==='cancellog')v='reports';if(v==='rx'&&(!state||state.bizType!=='medical'))return false;if(bizOnlyView(v))return false;if(state&&state.bizType==='medical'&&(v==='shift'||v==='chk'))return false;if(v!=='tables'&&v!=='admin'&&state&&state.navHide&&state.navHide[v])return false;if(MOD_OF[v]&&!modOn(MOD_OF[v]))return false;if(!PERMS[u.role])return true;var o=u.perm&&u.perm.v;if(o&&Object.prototype.hasOwnProperty.call(o,v))return !!o[v];return roleView(u.role,v);}
+function canView(v){var u=curUser();if(!u)return false;if(v==='guide')return true;if(v==='jwinv')return !!(typeof isJewel==='function'&&isJewel())&&(jwIsInv()||canView('reports'));if(v==='jword')return !!(typeof isJewel==='function'&&isJewel())&&!jwIsInv()&&canView('history');if(jwIsInv())return false;if(v==='prod')return canView('req')||canView('stock');if(v==='kprep')return canView('kitchen')||canView('bar');if(v==='order'||v==='menu')v='tables';if(v==='xfer')v='transfer';if(v==='cancellog')v='reports';if(v==='rx'&&(!state||state.bizType!=='medical'))return false;if(bizOnlyView(v))return false;if(state&&state.bizType==='medical'&&(v==='shift'||v==='chk'))return false;if(v!=='tables'&&v!=='admin'&&state&&state.navHide&&state.navHide[v])return false;if(MOD_OF[v]&&!modOn(MOD_OF[v]))return false;if(!PERMS[u.role])return true;var o=u.perm&&u.perm.v;if(o&&Object.prototype.hasOwnProperty.call(o,v))return !!o[v];return roleView(u.role,v);}
 function whoBy(){var u=curUser();var sh=(state&&state.curShift)?state.curShift.name:(state?state.activeShift:'');return (sh||'')+' - '+(u?u.name:(state?state.activeStaff:''));}
 function homeView(){var u=curUser();if(!u)return 'tables';if(jwIsInv())return 'jwinv';if(state&&state.bizType==='medical'&&canView('rx'))return 'rx';if(state&&state.bizType==='mart'&&canView('tables'))return 'menu';if(!PERMS[u.role])return 'tables';var f=PERM_VIEWS.map(function(x){return x[0];}).filter(function(v){return canView(v);});var d=roleDef(u.role).view.filter(function(v){return canView(v);});return d[0]||f[0]||'tables';}
 var PERM_VIEWS=[['htSvc','ບໍລິການ (ST Hotel)'],['htHk','ແມ່ບ້ານ & ບຳລຸງຮັກສາ (ST Hotel)'],['htDesk','ຕ້ອນຮັບ & ບິນຫ້ອງ (ST Hotel)'],['htCal','ປະຕິທິນ & ການຈອງ (ST Hotel)'],['htRooms','ຫ້ອງ & ລາຄາ (ST Hotel)'],['apay','ເງິນຄ້າງຈ່າຍຜູ້ຂາຍ & ຮັບສິນຄ້າ'],['mprod','ສິນຄ້າ (ເພີ່ມ / ແກ້ — ST Mart)'],['rx','ໃບສັ່ງຢາ (ແພດ → ແຄັດເຊຍ → ຫ້ອງຢາ)'],['tables','ໂຕະ / ສັ່ງອາຫານ'],['kitchen','ຈໍຄົວ'],['bar','ຈໍບາຣ໌ນ້ຳ'],['waiter','ຈໍພະນັກງານເສີບ'],['history','ປະຫວັດການຂາຍ'],['members','ສະມາຊິກ'],['debt','ໜີ້ຄ້າງ'],['shift','ກະ / ລິ້ນຊັກເງິນ'],['dash','ພາບລວມຍອດຂາຍ'],['reports','ລາຍງານ + Log ລຶບ/ຍົກເລີກ'],['stock','ຂອງໃນສາງ (ສະຕ໋ອກ)'],['transfer','ໂອນສະຕ໋ອກລະຫວ່າງສາຂາ'],['purchase','ສັ່ງຊື້ຂອງ'],['resv','ຈອງໂຕະ'],['chat','ແຊັດລູກຄ້າ'],['delivery','Delivery (ຍອດ / ຄ້າງຮັບ)'],['req','ເບີກເຄື່ອງ (ສາງ)'],['count','ນັບສາງ'],['waste','ແຈ້ງເສຍຫາຍ'],['chk','ລາຍການເຮັດປະຈຳກະ'],['expense','ລາຍຈ່າຍ'],['audit','ເບິ່ງວ່າໃຜເຮັດຫຍັງ'],['admin','ການຕັ້ງຄ່າ']];
@@ -3447,7 +3448,7 @@ function permEffView(u,r,v){var o=u&&u.perm&&u.perm.v;if(o&&Object.prototype.has
 function permEffAct(u,r,a){var o=u&&u.perm&&u.perm.a;if(o&&Object.prototype.hasOwnProperty.call(o,a))return !!o[a];return roleCan(r,a);}
 
 let state=null,view='tables',custView='menu',curFloor="ທັງໝົດ",kfilter='all',dashDate=null,dashRange=7,expDate=null,expCat='ທັງໝົດ';
-var JW_EXP=["ໂຄສະນາ (Ads)","ຄ່າຂົນສົ່ງ/ຫຸ້ມຫໍ່","ຄ່າທຳນຽມ TikTok/FB","ເຄລມ/ສິນຄ້າເສຍຫາຍ","ອຸປະກອນຖ່າຍທຳ"];
+var JW_EXP=["Ads TikTok","Ads Facebook","KOL / ລີວິວ","ຄ່າຂົນສົ່ງ/ຫຸ້ມຫໍ່","ຄ່າທຳນຽມ TikTok/FB","ເຄລມ/ສິນຄ້າເສຍຫາຍ","ອຸປະກອນຖ່າຍທຳ"]; /* "ໂຄສະນາ (Ads)" ເກົ່າ ຍັງນັບ ແລະ ERP ຍັງຈັບຄູ່ */
 function expCats(){return (typeof isJewel==='function'&&isJewel())?EXP_CATS.concat(JW_EXP):EXP_CATS;}
 const EXP_CATS=["ວັດຖຸດິບ/ສິນຄ້າ","ເງິນເດືອນພະນັກງານ","ຄ່າເຊົ່າ","ໄຟຟ້າ-ນ້ຳ-ເນັດ","ອຸປະກອນ/ສ້ອມແປງ","ການຕະຫຼາດ","ອື່ນໆ"];
 let histDate,histView='item';let adminSec='home';let reportTab='summary',repDate=null;
@@ -4073,7 +4074,7 @@ function render(){if(!state)return;try{bizLabels();}catch(e){}if(view==='tables'
  if(view==='tables'&&bizCur()==='mart'&&!isCust()&&!window.__qmGo){window.__qmGo=1;try{quickMenu();}finally{window.__qmGo=0;}return;}
  if(view==='tables')renderTables(R);else if(view==='order')renderOrder(R);
  else if(view==='kitchen')renderKDS(R,'food',' ຈໍຄົວ');else if(view==='bar')renderKDS(R,'drink',' ຈໍບາຣ໌ນ້ຳ');
- else if(view==='waiter')renderWaiter(R);else if(view==='history')renderHistory(R);else if(view==='dash')renderDash(R);else if(view==='stock')renderStock(R);else if(view==='xfer')renderXfer(R);else if(view==='transfer')renderTransfers(R);else if(view==='purchase')renderPurchase(R);else if(view==='req')renderReq(R);else if(view==='prod')renderProd(R);else if(view==='mprod')renderMprod(R);else if(view==='htRooms')renderHtRooms(R);else if(view==='htCal')renderHtCal(R);else if(view==='htDesk')renderHtDesk(R);else if(view==='htHk')renderHtHk(R);else if(view==='htSvc')renderHtSvc(R);else if(view==='apay')renderApay(R);else if(view==='chk')renderChk(R);else if(view==='resv')renderResv(R);else if(view==='rx')renderRx(R);else if(view==='chat')renderChat(R);else if(view==='waste')renderWaste(R);else if(view==='delivery')renderDelivery(R);else if(view==='count')renderCount(R);else if(view==='expense')renderExpense(R);else if(view==='reports')renderReports(R);else if(view==='jwinv')renderJwInv(R);else if(view==='shift')renderShift(R);else if(view==='members')renderMembers(R);else if(view==='debt')renderDebt(R);}
+ else if(view==='waiter')renderWaiter(R);else if(view==='history')renderHistory(R);else if(view==='dash')renderDash(R);else if(view==='stock')renderStock(R);else if(view==='xfer')renderXfer(R);else if(view==='transfer')renderTransfers(R);else if(view==='purchase')renderPurchase(R);else if(view==='req')renderReq(R);else if(view==='prod')renderProd(R);else if(view==='mprod')renderMprod(R);else if(view==='htRooms')renderHtRooms(R);else if(view==='htCal')renderHtCal(R);else if(view==='htDesk')renderHtDesk(R);else if(view==='htHk')renderHtHk(R);else if(view==='htSvc')renderHtSvc(R);else if(view==='apay')renderApay(R);else if(view==='chk')renderChk(R);else if(view==='resv')renderResv(R);else if(view==='rx')renderRx(R);else if(view==='chat')renderChat(R);else if(view==='waste')renderWaste(R);else if(view==='delivery')renderDelivery(R);else if(view==='count')renderCount(R);else if(view==='expense')renderExpense(R);else if(view==='reports')renderReports(R);else if(view==='jwinv')renderJwInv(R);else if(view==='jword')renderJwOrders(R);else if(view==='shift')renderShift(R);else if(view==='members')renderMembers(R);else if(view==='debt')renderDebt(R);}
 function tableTotal(t){return t.items.reduce((s,i)=>s+lineTotal(i),0);}
 function lineUnit(i){var d=Math.min(100,(+i.disc||0)+(+i.promoPct||0));return (i.price+(i.modPrice||0))*(1-d/100);}
 function lineTotal(i){var paid=Math.max(0,(i.qty||0)-(+i.promoFree||0)),r=Math.max(0,lineUnit(i)*paid-(+i.promoAmt||0));return i.wt?Math.round(r):r;}
@@ -5109,7 +5110,7 @@ function receivePayment(subsetIds,_ap){if(!can('pay')&&!_ap){if(state.payApprova
  _paySubset=(Array.isArray(subsetIds)&&subsetIds.length)?subsetIds.slice():null;
  doPayment();}
 function payItemsNow(){const t=state.tables[state.activeTable];if(!_paySubset)return t.items;return t.items.filter(function(it){return _paySubset.indexOf(it.id)>=0;});}
-function activePayTypes(){var _l=(state.payTypes||PAYTYPES).slice();if(typeof isJewel==='function'&&isJewel()&&_l.indexOf('COD')<0)_l.push('COD');return _l.filter(function(p){return !(state.payOff&&state.payOff[p])&&!(p==='ຕິດໜີ້'&&!modOn('debt'))&&!(p==='ກະເປົາລູກຄ້າ'&&!modOn('members'));}).concat((bizCur()==='hotel'&&modOn('htFnb')&&htPosGuests().length)?['ຕິດບິນຫ້ອງ']:[]);}
+function activePayTypes(){var _l=(state.payTypes||PAYTYPES).slice();if(typeof isJewel==='function'&&isJewel()){['COD','TikTok Shop'].forEach(function(x){if(_l.indexOf(x)<0)_l.push(x);});}return _l.filter(function(p){return !(state.payOff&&state.payOff[p])&&!(p==='ຕິດໜີ້'&&!modOn('debt'))&&!(p==='ກະເປົາລູກຄ້າ'&&!modOn('members'));}).concat((bizCur()==='hotel'&&modOn('htFnb')&&htPosGuests().length)?['ຕິດບິນຫ້ອງ']:[]);}
 function doPayment(){const items=payItemsNow(),base=grandTotalItems(items);var ap=activePayTypes();var _tt=state.tables[state.activeTable];payState={split:(!_paySubset&&_tt&&_tt.splitN>1)?_tt.splitN:0,grand:base,received:0,recvCurr:'LAK',recvAmt:0,type:ap[0]||(state.payTypes||PAYTYPES)[0],partial:!!_paySubset,parts:null,tip:0,redeem:0};renderPayment();}
 function payFeeNow(){var pct=(state.payFee&&+state.payFee[payState.type])||0;return Math.round(payState.grand*pct/100);}
 function payRedeemVal(){return Math.min((+payState.redeem||0)*(+state.pointValue||0),payState.grand);}
@@ -6657,7 +6658,7 @@ const NAV_IC={
  more:'<path class="sl" d="M4 6h16"/><path class="a sl d2" d="M4 12h16"/><path class="sl d3" d="M4 18h16"/>'};
 NAV_IC.guide='<circle cx="12" cy="12" r="9"/><path class="a" d="M9.6 9.4a2.5 2.5 0 1 1 3.6 2.2c-.8.4-1.2 1-1.2 1.8"/><path d="M12 17.2h.01"/>';
 NAV_IC.tables_med='<path d="M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 11c0 5.5-7 10-7 10z"/><path class="a" d="M5 12h4l1.5-3 2 5 1.5-2H19"/>';
-function navSvg(k){if(k==='tables'&&state&&state.bizType==='medical')k='tables_med';return '<svg data-ic="'+k+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+(NAV_IC[k]||((k==='daily'||k==='jwinv')?NAV_IC.reports:'')||'')+'</svg>';}
+function navSvg(k){if(k==='tables'&&state&&state.bizType==='medical')k='tables_med';return '<svg data-ic="'+k+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+(NAV_IC[k]||((k==='daily'||k==='jwinv')?NAV_IC.reports:k==='jword'?NAV_IC.delivery:'')||'')+'</svg>';}
 /* ===== ເມນູຊ້າຍ: ຈັດກຸ່ມຕາມການໃຊ້ງານ · ຍຸບ/ຂະຫຍາຍກຸ່ມ (ຈື່ໄວ້) · ຄົ້ນຫາໜ້າ · ປ້າຍແຈ້ງເຕືອນລວມຕອນຍຸບ ===== */
 var NAV_CH='<svg class="ngc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
 function navClosed(){try{return JSON.parse(localStorage.getItem('stpos_navc')||'[]');}catch(e){return [];}}
@@ -6675,7 +6676,7 @@ function navFilter(q){var sb=document.getElementById('sidebar');if(!sb)return;q=
 function navGo(){var f=document.querySelector('#sidebar .navitem.nvfirst');if(f){var q=document.getElementById('navq');if(q){q.value='';navFilter('');}f.click();}}
 function toggleDrawer(on){var a=document.getElementById('app');if(!a)return;if(on===undefined)on=!a.classList.contains('drawer');a.classList.toggle('drawer',!!on);}
 function renderBottomNav(){var el=document.getElementById('bnav');if(!el)return;if(isCust()||!curUser()){el.innerHTML='';return;}
- var cand=[['tables',bizCur()==='mart'?'ຂາຍ':'ໂຕະ'],['kitchen','ຄົວ'],['history','ປະຫວັດ'],['dash','ພາບລວມ'],['stock','ສະຕ໋ອກ'],['members','ສະມາຊິກ'],['bar','ບາ'],['waiter','ເສີບ'],['resv','ຈອງ'],['chk','ເຊັກລິດ'],['req','ເບີກ'],['count','ນັບສາງ'],['waste','ແຈ້ງເສຍ'],['delivery','Delivery'],['transfer','ໂອນ'],['purchase','ຈັດຊື້']].filter(function(x){return canView(x[0]);}).slice(0,4);
+ var cand=[['tables',bizCur()==='mart'?'ຂາຍ':'ໂຕະ'],['jword','ອອນລາຍ'],['kitchen','ຄົວ'],['history','ປະຫວັດ'],['dash','ພາບລວມ'],['stock','ສະຕ໋ອກ'],['members','ສະມາຊິກ'],['bar','ບາ'],['waiter','ເສີບ'],['resv','ຈອງ'],['chk','ເຊັກລິດ'],['req','ເບີກ'],['count','ນັບສາງ'],['waste','ແຈ້ງເສຍ'],['delivery','Delivery'],['transfer','ໂອນ'],['purchase','ຈັດຊື້']].filter(function(x){return canView(x[0]);}).slice(0,4);
  var cur=(view==='order')?'tables':(view==='transfer'||view==='xfer'?'stock':view);if(curUser()&&curUser().role==='purchasing')cand=[['purchase','ຈັດຊື້'],['stock','ສະຕ໋ອກ']];if(jwIsInv())cand=[['jwinv','Dashboard']];
  el.innerHTML=cand.map(function(x){return '<button class="'+(cur===x[0]?'on':'')+'" onclick="setView(\''+x[0]+'\')"><span class="bi">'+navSvg(x[0])+'</span>'+x[1]+'</button>';}).join('')+'<button onclick="toggleDrawer(true)"><span class="bi">'+navSvg('more')+'</span>ເພີ່ມເຕີມ</button>';}
 function tickClock(){var el=document.getElementById('tbDate');if(!el)return;var d=new Date();var dn=['ວັນອາທິດ','ວັນຈັນ','ວັນອັງຄານ','ວັນພຸດ','ວັນພະຫັດ','ວັນສຸກ','ວັນເສົາ'];
@@ -8375,10 +8376,10 @@ function renderExpense(R){if(!expDate)expDate=ymd(Date.now());
    (list.length?list.map(function(e){return '<tr><td>'+new Date(e.ts).toLocaleTimeString('en-GB')+'</td><td>'+cesc(e.cat)+'</td><td>'+cesc(e.note||'')+'</td><td style="font-weight:700;color:var(--red)">'+KIP(e.amount)+'</td><td>'+cesc(e.by||'')+'</td><td><button class="btn-sm red" onclick="delExpense('+e.id+')">'+ICO_DEL+'</button></td></tr>';}).join(''):'<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:24px">ບໍ່ມີລາຍຈ່າຍໃນວັນທີນີ້</td></tr>')+
    '<tr><td colspan="3" style="text-align:right;font-weight:800">ລວມ</td><td style="font-weight:800;color:var(--red)">'+KIP(total)+'</td><td colspan="2"></td></tr></tbody></table></div>';}
 function addExpense(){openModal('<h2> ເພີ່ມລາຍຈ່າຍ</h2><label>ໝວດ</label><select id="ex_cat">'+expCats().map(function(c){return '<option>'+c+'</option>';}).join('')+'</select><label style="margin-top:8px">ລາຍລະອຽດ</label><input id="ex_note" placeholder="ເຊັ່ນ ຄ່າໄຟເດືອນ 6"><label style="margin-top:8px">ຈຳນວນ (ກີບ)</label><input id="ex_amt" type="number" value="0"><label style="margin-top:8px">ວັນທີ</label><input id="ex_date" type="date" value="'+(expDate||ymd(Date.now()))+'"><div class="modal-btns"><button class="btn-cancel" onclick="closeModal()">ຍົກເລີກ</button><button class="btn-ok green" onclick="doAddExpense()">ບັນທຶກ</button></div>');}
-function doAddExpense(){var amt=+document.getElementById('ex_amt').value||0;if(amt<=0){toast('ໃສ່ຈຳນວນເງິນ');return;}var dt=document.getElementById('ex_date').value;var ts=dt?new Date(dt+'T'+new Date().toTimeString().slice(0,8)).getTime():Date.now();if(!Array.isArray(state.expenses))state.expenses=[];
+function doAddExpense(){var amt=+document.getElementById('ex_amt').value||0;if(amt<=0){toast('ໃສ່ຈຳນວນເງິນ');return;}var dt=document.getElementById('ex_date').value;var ts=dt?new Date(dt+'T'+new Date().toTimeString().slice(0,8)).getTime():Date.now();if(jwLocked(ts)){jwLockMsg(ts);return;}if(!Array.isArray(state.expenses))state.expenses=[];
  state.expenses.push({id:Date.now()+Math.random(),ts:ts,cat:document.getElementById('ex_cat').value,note:document.getElementById('ex_note').value||'',amount:amt,by:whoBy()});
  expDate=ymd(ts);save();closeModal();render();showSuccess('ບັນທຶກລາຍຈ່າຍແລ້ວ!',KIP(amt)+' ກີບ');}
-function delExpense(id){if(!can('expenseDel')){toast('ບໍ່ມີສິດລຶບລາຍຈ່າຍ');return;}var e0=(state.expenses||[]).find(function(e){return e.id===id;});state.expenses=(state.expenses||[]).filter(function(e){return e.id!==id;});if(e0)logOrder('ລຶບລາຍຈ່າຍ',(e0.note||'')+' '+KIP(e0.amount)+' ກີບ','');save();render();toast('ລຶບລາຍຈ່າຍແລ້ວ');}
+function delExpense(id){if(!can('expenseDel')){toast('ບໍ່ມີສິດລຶບລາຍຈ່າຍ');return;}var e0=(state.expenses||[]).find(function(e){return e.id===id;});if(e0&&jwLocked(e0.ts)){jwLockMsg(e0.ts);return;}state.expenses=(state.expenses||[]).filter(function(e){return e.id!==id;});if(e0)logOrder('ລຶບລາຍຈ່າຍ',(e0.note||'')+' '+KIP(e0.amount)+' ກີບ','');save();render();toast('ລຶບລາຍຈ່າຍແລ້ວ');}
 function exportExpenses(){loadXLSX(function(err){if(err||!window.XLSX){toast('ໂຫຼດ Excel ບໍ່ໄດ້');return;}var ex=expFor(null);if(!ex.length){toast('ບໍ່ມີຂໍ້ມູນໃຫ້ export');return;}
   var rows=ex.slice().sort(function(a,b){return a.ts-b.ts;}).map(function(e){return {'ວັນທີ':ymd(e.ts),'ເວລາ':new Date(e.ts).toLocaleTimeString('en-GB'),'ໝວດ':e.cat,'ລາຍລະອຽດ':e.note||'','ຈຳນວນ(ກີບ)':Math.round(e.amount||0),'ໂດຍ':e.by||''};});
   var ws=XLSX.utils.json_to_sheet(rows),wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'ລາຍຈ່າຍ');XLSX.writeFile(wb,'ລາຍຈ່າຍ.xlsx');toast('Export ສຳເລັດ');});}
@@ -8859,16 +8860,17 @@ function jwCfg(){var c=state.jwPartner;if(!c||typeof c!=='object'){c=state.jwPar
 function jwSet(k,v){if(!isOwner()){toast('ສະເພາະເຈົ້າຂອງແກ້ໄດ້');return;}var c=jwCfg();if(k==='pInv'||k==='reserve'){v=Math.max(0,Math.min(100,+v||0));}if(k==='equipExp')v=!!v;c[k]=v;save();render();}
 function jwCalc(inR){inR=inR||function(ts){return rgIn(RG.rep,ts);};var c=jwCfg(),bills=(state.bills||[]).filter(function(x){return !x.voided&&inR(x.ts);});
  var sales=bills.reduce(function(s,x){return s+billNet(x);},0),cogs=bills.reduce(function(s,x){return s+(x.cogs!==undefined?(+x.cogs||0):billCOGS(x.items));},0);
- var byCat={},skipStock=0,equip=0,ads=0;
+ var byCat={},skipStock=0,equip=0,ads=0,adsT=0,adsF=0;
  (state.expenses||[]).filter(function(e){return inR(e.ts);}).forEach(function(e){var a=+e.amount||0;
   if(e.cat===EXP_CATS[0]){skipStock+=a;return;}
   if(e.cat==='ອຸປະກອນຖ່າຍທຳ'){equip+=a;if(!c.equipExp)return;}
-  if(e.cat==='ໂຄສະນາ (Ads)')ads+=a;
+  if(/^Ads |ໂຄສະນາ \(Ads\)|^KOL/.test(e.cat))ads+=a;if(e.cat==='Ads TikTok')adsT+=a;if(e.cat==='Ads Facebook')adsF+=a;
   byCat[e.cat]=(byCat[e.cat]||0)+a;});
+ (state.jwSettles||[]).forEach(function(x){if(x&&!x.void&&+x.fee>0&&inR(x.ts)){var k='ຄ່າທຳນຽມ '+(x.method||'COD');byCat[k]=(byCat[k]||0)+(+x.fee);}});
  var opex=Object.keys(byCat).reduce(function(s,k){return s+byCat[k];},0),net=sales-cogs-opex;
  var reserve=net>0?Math.round(net*(+c.reserve||0)/100):0,dist=net>0?net-reserve:0,pI=Math.round(dist*(+c.pInv||0)/100),pO=dist-pI;
  var stockCost=Object.values(state.ingredients||{}).reduce(function(s,i){return s+Math.max(0,+i.stock||0)*(+i.cost||0);},0);
- return {sales:sales,cogs:cogs,byCat:byCat,opex:opex,net:net,reserve:reserve,dist:dist,pI:pI,pO:pO,ads:ads,equip:equip,skipStock:skipStock,stockCost:stockCost,n:bills.length,c:c,bills:bills};}
+ return {sales:sales,cogs:cogs,byCat:byCat,opex:opex,net:net,reserve:reserve,dist:dist,pI:pI,pO:pO,ads:ads,adsT:adsT,adsF:adsF,equip:equip,skipStock:skipStock,stockCost:stockCost,n:bills.length,c:c,bills:bills};}
 function renderRepJwSplit(b){var R=jwCalc(),c=R.c,own=isOwner(),dis=own?'':' disabled';
  var cats=Object.keys(R.byCat).sort(function(x,y){return R.byCat[y]-R.byCat[x];});
  var inp=function(k,v,w,ty){return '<input class="in" type="'+(ty||'text')+'" style="width:'+w+'px" value="'+cesc(String(v))+'"'+dis+' onchange="jwSet(\''+k+'\',this.value)">';};
@@ -10758,6 +10760,9 @@ function jwiAnim(R){if(typeof UI_CALM!=='undefined'&&UI_CALM)return;R.querySelec
 function renderJwInv(R){jwiCSS();var rg=jwiRange(),f0=jwiDay(rg[0]),f1=jwiDay(rg[1]),nd=Math.round((f1-f0)/864e5)+1;
  var inR=function(ts){var d=ymd(ts);return d>=rg[0]&&d<=rg[1];},pv=[ymd(f0-nd*864e5),ymd(f0-864e5)],inP=function(ts){var d=ymd(ts);return d>=pv[0]&&d<=pv[1];};
  var X=jwCalc(inR),P=jwCalc(inP),c=X.c,B=X.bills,PAL=['#0ABAB5','#f59e0b','#ef4444','#8b5cf6','#ec4899','#22c55e','#3b82f6','#64748b','#14b8a6','#eab308'];
+ var isMon=rg[0].slice(8)==='01'&&rg[0].slice(0,7)===rg[1].slice(0,7),mon=rg[0].slice(0,7),CL=isMon?(state.jwClose||{})[mon]:null,SP=CL||jwSplit(X.net,isMon?jwCarryBefore(mon):0,c);X.pI=SP.pI;X.pO=SP.pO;X.reserve=SP.reserve;X.carryIn=SP.carryIn||0;
+ var ncB=B.filter(function(b){return !(+b.cogs>0)&&billNet(b)>0;}),ncN={};ncB.forEach(function(b){(b.items||[]).forEach(function(i){if(i.code!=='DEPOSIT-USE')ncN[i.name||i.code||'-']=1;});});
+ var NC=ncB.length?'<div class="jwi-p" style="margin-top:12px;border-color:#fdba74;background:#fff7ed;display:flex;gap:10px;align-items:flex-start">'+jwiI('down','#ea580c')+'<div><b>ມີ '+ncB.length+' ບິນ ທີ່ຕົ້ນທຶນສິນຄ້າ = 0</b><div style="font-size:13px;color:#9a3412;margin-top:3px">ເຊັ່ນ: '+cesc(Object.keys(ncN).slice(0,6).join(', '))+(Object.keys(ncN).length>6?' …':'')+' — ກຳໄລ ແລະ ສ່ວນແບ່ງ ຈຶ່ງສູງເກີນຈິງ. ໃສ່ຕົ້ນທຶນສິນຄ້າ ກ່ອນຂາຍ (ບິນເກົ່າບໍ່ປ່ຽນ).</div></div></div>':'';
  var pay={},ch={},top={},buck={};
  B.forEach(function(b){var net=billNet(b);
   var parts=(b.payParts&&b.payParts.length)?b.payParts:[{type:b.credit?'ຕິດໜີ້':b.pay,amt:net}];
@@ -10787,7 +10792,7 @@ function renderJwInv(R){jwiCSS();var rg=jwiRange(),f0=jwiDay(rg[0]),f1=jwiDay(rg
  R.innerHTML='<div class="jwi" data-notr>'+
   '<div class="jwi-top"><div><h2 style="display:flex;align-items:center;gap:8px">'+jwiI('chart','var(--tiff-deep)',24)+'Dashboard</h2><small>'+cesc(state.shopName||'')+' · '+rg[2]+' · '+rg[0].slice(8)+'/'+rg[0].slice(5,7)+' → '+rg[1].slice(8)+'/'+rg[1].slice(5,7)+(jwIsInv()?' · ເບິ່ງຢ່າງດຽວ':'')+'</small></div>'+
    '<div class="jwi-seg">'+seg('today','ມື້ນີ້')+seg('yday','ມື້ວານ')+seg('7d','7 ມື້')+seg('month','ເດືອນນີ້')+seg('lmonth','ເດືອນກ່ອນ')+'<input type="month" value="'+aesc(JWI.r==='pick'?JWI.m:'')+'" onchange="jwiSet(\'pick\',this.value)" title="ເລືອກເດືອນ"></div></div>'+
-  '<div class="jwi-hero"><div style="position:relative;z-index:1"><div class="jwi-lbl">'+(loss?'ຂາດທຶນ':'ກຳໄລສຸດທິ')+'</div><div class="jwi-big">'+num(X.net)+'<span class="u">ກີບ</span></div>'+
+  NC+'<div class="jwi-hero"><div style="position:relative;z-index:1"><div class="jwi-lbl">'+(loss?'ຂາດທຶນ':'ກຳໄລສຸດທິ')+'</div><div class="jwi-big">'+num(X.net)+'<span class="u">ກີບ</span></div>'+
     '<span class="jwi-pill">ອັດຕາກຳໄລ '+pct(X.net,X.sales)+'%</span>'+dlt(X.net,P.net)+(P.n||P.net?'<span style="font-size:12px;opacity:.8">ທຽບ '+nd+' ມື້ກ່ອນໜ້າ</span>':'')+
     '<div class="jwi-wf"><i style="width:'+pct(X.cogs,wfT)+'%;background:#fbbf24"></i><i style="width:'+pct(X.opex,wfT)+'%;background:#fb7185;animation-delay:.15s"></i><i style="width:'+(loss?0:pct(X.net,wfT))+'%;background:#4ade80;animation-delay:.3s"></i></div>'+
     '<div class="jwi-lg"><span><b style="background:#fbbf24"></b>ຕົ້ນທຶນ '+KIP(X.cogs)+'</span><span><b style="background:#fb7185"></b>ຄ່າໃຊ້ຈ່າຍ '+KIP(X.opex)+'</span><span><b style="background:#4ade80"></b>ກຳໄລ '+KIP(Math.max(0,X.net))+'</span></div></div>'+
@@ -10795,12 +10800,13 @@ function renderJwInv(R){jwiCSS();var rg=jwiRange(),f0=jwiDay(rg[0]),f1=jwiDay(rg
     '<div class="jwi-pr"><div class="jwi-av">'+jwiI('brief','#fff')+'</div><div><small>'+cesc(c.inv)+' · '+(+c.pInv||0)+'%</small><b>'+num(X.pI,' ₭')+'</b></div></div>'+
     '<div class="jwi-pr"><div class="jwi-av">'+jwiI('user','#fff')+'</div><div><small>'+cesc(c.op)+' · '+(100-(+c.pInv||0))+'%</small><b>'+num(X.pO,' ₭')+'</b></div></div>'+
     (X.reserve?'<div class="jwi-pr"><div class="jwi-av">'+jwiI('bank','#fff')+'</div><div><small>ກັນທຶນໝູນວຽນ</small><b>'+num(X.reserve,' ₭')+'</b></div></div>':'')+
-    (X.net>0?'':'<div style="font-size:12px;opacity:.9">ຊ່ວງນີ້ຍັງບໍ່ມີກຳໄລ — ຍັງບໍ່ແບ່ງ'+(loss?' · ຂາດທຶນຍົກໄປຫັກຊ່ວງຕໍ່ໄປ':'')+'</div>')+'</div></div>'+
+    (X.carryIn<0?'<div style="font-size:12px;opacity:.9">ຫັກຂາດທຶນຍົກມາ '+KIP(X.carryIn)+' ກີບ ກ່ອນແບ່ງ</div>':'')+(CL?'<div style="font-size:12px;opacity:.9">ປິດງວດແລ້ວ — ຕົວເລກຖືກລັອກ</div>':'')+
+    (X.pI+X.pO>0?'':'<div style="font-size:12px;opacity:.9">ຊ່ວງນີ້ຍັງບໍ່ມີກຳໄລ — ຍັງບໍ່ແບ່ງ'+(loss||X.carryIn<0?' · ຂາດທຶນຍົກໄປຫັກຊ່ວງຕໍ່ໄປ':'')+'</div>')+'</div></div>'+
   '<div class="jwi-grid">'+
    '<div class="jwi-k"><div class="jwi-ic" style="background:#dcfce7">'+jwiI('cash','#16a34a')+'</div><small>ຍອດຂາຍ</small><b>'+num(X.sales)+'</b><div>'+dlt(X.sales,P.sales)+'<em>'+X.n+' ບິນ</em></div></div>'+
    '<div class="jwi-k"><div class="jwi-ic" style="background:#e0f2fe">'+jwiI('rcpt','#0284c7')+'</div><small>ສະເລ່ຍຕໍ່ບິນ</small><b>'+num(avg)+'</b><div>'+dlt(avg,P.n?P.sales/P.n:0)+'<em>ກຳໄລຂັ້ນຕົ້ນ '+pct(gross,X.sales)+'%</em></div></div>'+
    '<div class="jwi-k"><div class="jwi-ic" style="background:#fee2e2">'+jwiI('down','#dc2626')+'</div><small>ຄ່າໃຊ້ຈ່າຍ</small><b>'+num(X.opex)+'</b><div>'+dlt(X.opex,P.opex,1)+'<em>Ads '+KIP(X.ads)+'</em></div></div>'+
-   '<div class="jwi-k"><div class="jwi-ic" style="background:#fce7f3">'+jwiI('mega','#db2777')+'</div><small>ROAS (ຂາຍ ÷ Ads)</small><b>'+(X.ads?(X.sales/X.ads).toFixed(2)+'×':'—')+'</b><div><em>'+(X.ads?'ໃຊ້ Ads 1 ກີບ ຂາຍໄດ້ '+(X.sales/X.ads).toFixed(1)+' ກີບ':'ຍັງບໍ່ມີຄ່າ Ads')+'</em></div></div></div>'+
+   '<div class="jwi-k"><div class="jwi-ic" style="background:#fce7f3">'+jwiI('mega','#db2777')+'</div><small>ROAS (ຂາຍ ÷ Ads)</small><b>'+(X.ads?(X.sales/X.ads).toFixed(2)+'×':'—')+'</b><div><em>'+(X.ads?'TikTok '+(X.adsT?((ch.TikTok?ch.TikTok.a:0)/X.adsT).toFixed(1)+'×':'—')+' · Facebook '+(X.adsF?((ch.Facebook?ch.Facebook.a:0)/X.adsF).toFixed(1)+'×':'—'):'ຍັງບໍ່ມີຄ່າ Ads')+'</em></div></div></div>'+
   '<div class="jwi-2"><div class="jwi-p jwi-ch"><h3>'+(nd===1?'ຍອດຂາຍລາຍຊົ່ວໂມງ':'ຍອດຂາຍລາຍວັນ')+'<small>ສູງສຸດ '+KIP(mx>1?mx:0)+'</small></h3>'+(X.n?svg+'<div class="jwi-ax">'+axis.map(function(a){return '<span>'+a+'</span>';}).join('')+'</div>':'<div class="jwi-empty">ຍັງບໍ່ມີການຂາຍໃນຊ່ວງນີ້</div>')+'</div>'+
    '<div class="jwi-p"><h3>ຄ່າໃຊ້ຈ່າຍ<small>'+KIP(X.opex)+' ກີບ</small></h3>'+(X.opex?'<div class="jwi-dn-w"><div class="jwi-donut" style="background:conic-gradient('+cone+')"><div><span><b>'+cats.length+'</b>ໝວດ</span></div></div><div class="jwi-leg">'+
     cats.map(function(k,i){return '<div><i style="background:'+PAL[i%PAL.length]+'"></i><span>'+cesc(k)+'</span><b>'+pct(X.byCat[k],X.opex)+'%</b></div>';}).join('')+'</div></div>':'<div class="jwi-empty">ຍັງບໍ່ມີຄ່າໃຊ້ຈ່າຍ</div>')+'</div></div>'+
@@ -10813,8 +10819,128 @@ function renderJwInv(R){jwiCSS();var rg=jwiRange(),f0=jwiDay(rg[0]),f1=jwiDay(rg
    '<div class="jwi-k"><div class="jwi-ic" style="background:#fef3c7">'+jwiI('cart','#b45309')+'</div><small>ຊື້ສິນຄ້າເຂົ້າສະຕ໋ອກ</small><b>'+num(X.skipStock)+'</b><div><em>ຊ່ວງນີ້ · ນັບເປັນທຶນ</em></div></div>'+
    '<div class="jwi-k"><div class="jwi-ic" style="background:#ede9fe">'+jwiI('cam','#7c3aed')+'</div><small>ອຸປະກອນຖ່າຍທຳ</small><b>'+num(X.equip)+'</b><div><em>'+(c.equipExp?'ຫັກເປັນຄ່າໃຊ້ຈ່າຍ':'ນັບເປັນຊັບສິນ')+'</em></div></div>'+
    '<div class="jwi-k"><div class="jwi-ic" style="background:#ffedd5">'+jwiI('truck','#ea580c')+'</div><small>ອໍເດີ COD</small><b>'+num(codAmt)+'</b><div><em>'+cod.length+' ບິນ ໃນຊ່ວງນີ້</em></div></div></div>'+
-  '<p class="jwi-note">ກຳໄລສຸດທິ = ຍອດຂາຍ − ຕົ້ນທຶນສິນຄ້າທີ່ຂາຍອອກ − ຄ່າໃຊ້ຈ່າຍ. ການຊື້ສິນຄ້າເຂົ້າສະຕ໋ອກ ບໍ່ນັບເປັນຄ່າໃຊ້ຈ່າຍ (ເປັນທຶນ ຕັດເປັນຕົ້ນທຶນຕອນຂາຍອອກ). % ▲▼ ທຽບກັບ '+nd+' ມື້ກ່ອນໜ້າ. ອັດຕາແບ່ງ ແລະ ກັນທຶນ ຕັ້ງໂດຍເຈົ້າຂອງ ທີ່ ລາຍງານ › ແບ່ງກຳໄລ.</p></div>';
+  jwCapHTML(rg)+'<p class="jwi-note">ກຳໄລສຸດທິ = ຍອດຂາຍ − ຕົ້ນທຶນສິນຄ້າທີ່ຂາຍອອກ − ຄ່າໃຊ້ຈ່າຍ. ການຊື້ສິນຄ້າເຂົ້າສະຕ໋ອກ ບໍ່ນັບເປັນຄ່າໃຊ້ຈ່າຍ (ເປັນທຶນ ຕັດເປັນຕົ້ນທຶນຕອນຂາຍອອກ). % ▲▼ ທຽບກັບ '+nd+' ມື້ກ່ອນໜ້າ. ອັດຕາແບ່ງ ແລະ ກັນທຶນ ຕັ້ງໂດຍເຈົ້າຂອງ ທີ່ ລາຍງານ › ແບ່ງກຳໄລ.</p></div>';
  jwiAnim(R);}
+/* ===== ຮ້ານອອນລາຍ: ອໍເດີ, ເງິນໂອນ COD / TikTok Shop, ຕີກັບ, ລູກຄ້າ, ທຶນ ແລະ ປິດງວດ =====
+   ຂໍ້ມູນ: bill.ship.{st,trk,sentTs} · bill.jwSet = id ຂອງການຮັບເງິນໂອນ · state.jwSettles · state.jwCap · state.jwClose[YYYY-MM]
+   ທຸກຢ່າງທີ່ກ່ຽວກັບເງິນ ສົ່ງໃຫ້ ERP ຜ່ານ ?hq=acct (settles / capital) — ERP: js/posin.js ລົງບັນຊີ */
+var JW_SETTLE_M=['COD','TikTok Shop'],JW_BANKS=['ໂອນ BCEL','ໂອນ LDB'],JWO={tab:'ship',q:''};
+function jwMonth(ts){return ymd(ts).slice(0,7);}
+function jwLocked(ts){var c=state&&state.jwClose;return !!(c&&typeof isJewel==='function'&&isJewel()&&c[jwMonth(ts)]);}
+function jwLockMsg(ts){toast('ເດືອນ '+jwMonth(ts)+' ປິດງວດແລ້ວ — ແກ້ບໍ່ໄດ້ (ເຈົ້າຂອງເປີດງວດຄືນໄດ້ທີ່ Dashboard)');}
+function jwPayAmt(b,m){if(!b||b.voided||b.credit)return 0;if(b.payParts&&b.payParts.length)return b.payParts.filter(function(p){return p.type===m;}).reduce(function(s,p){return s+(+p.amt||0);},0);return b.pay===m?(+b.total||0)-(+b.refundAmt||0)+(+b.tip||0)+(+b.cardFee||0):0;}
+function jwPending(m){return (state.bills||[]).filter(function(b){return !b.jwSet&&jwPayAmt(b,m)>0;});}
+function jwFind(rno){return (state.bills||[]).find(function(x){return x.receipt===rno;});}
+function jwCanMoney(){return isOwner()||can('pay');}
+/* ---------- ໜ້າອໍເດີອອນລາຍ ---------- */
+function renderJwOrders(R){jwiCSS();var B=(state.bills||[]).filter(function(b){return b.ship;}),q=String(JWO.q||'').trim().toLowerCase(),qd=q.replace(/\D/g,'');
+ var hit=function(b){if(!q)return true;var s=b.ship;return (s.name||'').toLowerCase().indexOf(q)>=0||(qd&&String(s.phone||'').replace(/\D/g,'').indexOf(qd)>=0)||String(b.receipt).indexOf(q)>=0||(s.trk||'').toLowerCase().indexOf(q)>=0;};
+ var L={ship:B.filter(function(b){return !b.voided&&!b.ship.st;}),sent:B.filter(function(b){return !b.voided&&b.ship.st==='sent';}),ret:B.filter(function(b){return b.voided;})};
+ var penC=jwPending('COD'),penT=jwPending('TikTok Shop'),sumOf=function(a,m){return a.reduce(function(s,b){return s+jwPayAmt(b,m);},0);};
+ var tab=function(k,l,n){return '<button class="'+(JWO.tab===k?'on':'')+'" onclick="JWO.tab=\''+k+'\';render()">'+l+(n!=null?' <b style="opacity:.75">'+n+'</b>':'')+'</button>';};
+ var head='<div class="jwi-top"><div><h2 style="display:flex;align-items:center;gap:8px">'+jwiI('truck','var(--tiff-deep)',24)+'ອໍເດີອອນລາຍ</h2><small>ແພັກ → ສົ່ງ → ຮັບເງິນໂອນ COD / TikTok · ຕີກັບ · ລູກຄ້າ</small></div>'+
+  '<input class="in" style="max-width:240px" placeholder="ຄົ້ນ ຊື່ / ເບີ / ເລກບິນ / ເລກພັດສະດຸ" value="'+aesc(JWO.q||'')+'" onchange="JWO.q=this.value;render()"></div>'+
+  '<div class="jwi-seg" style="margin-bottom:12px">'+tab('ship','ລໍສົ່ງ',L.ship.length)+tab('sent','ສົ່ງແລ້ວ',L.sent.length)+tab('money','ລໍເງິນໂອນ',penC.length+penT.length)+tab('ret','ຕີກັບ / ຍົກເລີກ',L.ret.length)+tab('cust','ລູກຄ້າ')+tab('settle','ປະຫວັດຮັບເງິນ')+'</div>';
+ var body='';
+ if(JWO.tab==='money'){
+  body='<div class="jwi-grid" style="grid-template-columns:repeat(2,1fr)">'+JW_SETTLE_M.map(function(m){var P=m==='COD'?penC:penT,s=sumOf(P,m);
+   return '<div class="jwi-k"><div class="jwi-ic" style="background:'+(m==='COD'?'#ffedd5':'#fce7f3')+'">'+jwiI(m==='COD'?'truck':'music',m==='COD'?'#ea580c':'#db2777')+'</div><small>'+m+' ລໍໂອນເຂົ້າຮ້ານ</small><b>'+KIP(s)+'</b><div><em>'+P.length+' ບິນ</em></div>'+
+    (P.length&&jwCanMoney()?'<button class="btn-sm" style="margin-top:6px" onclick="jwSettleOpen(\''+m+'\')">ຮັບເງິນໂອນ '+m+'</button>':'')+'</div>';}).join('')+'</div>'+
+   jwRows(penC.concat(penT).filter(hit),'money');
+ }else if(JWO.tab==='cust'){body=jwCustHTML(q,qd);
+ }else if(JWO.tab==='settle'){var S=(state.jwSettles||[]).slice().sort(function(a,b){return b.ts-a.ts;});
+  body='<div class="jwi-p" style="overflow:auto"><table class="tbl"><thead><tr><th>ວັນທີ</th><th>ຈາກ</th><th>ເຂົ້າ</th><th class="r">ຍອດບິນ</th><th class="r">ຄ່າທຳນຽມ</th><th class="r">ໄດ້ຮັບ</th><th>ບິນ</th><th></th></tr></thead><tbody>'+
+   (S.length?S.map(function(x){return '<tr style="'+(x.void?'opacity:.45;text-decoration:line-through':'')+'"><td>'+ymd(x.ts)+'</td><td>'+cesc(x.method)+'</td><td>'+cesc(x.to)+'</td><td class="r">'+KIP(x.gross)+'</td><td class="r">'+KIP(x.fee)+'</td><td class="r"><b>'+KIP(x.gross-x.fee)+'</b></td><td>'+(x.bills||[]).length+'</td><td>'+(!x.void&&isOwner()?'<button class="btn-sm ghost" onclick="jwSettleVoid(\''+x.id+'\')">ຍົກເລີກ</button>':'')+'</td></tr>';}).join(''):'<tr><td colspan="8" class="jwi-empty">ຍັງບໍ່ມີ</td></tr>')+'</tbody></table></div>';
+ }else body=jwRows(L[JWO.tab].filter(hit),JWO.tab);
+ R.innerHTML='<div class="jwi" data-notr>'+head+body+'</div>';}
+function jwRows(A,mode){if(!A.length)return '<div class="jwi-p"><div class="jwi-empty">ບໍ່ມີອໍເດີ</div></div>';
+ A=A.slice().sort(function(a,b){return b.ts-a.ts;}).slice(0,300);
+ return '<div class="jwi-p" style="padding:6px 12px">'+A.map(function(b){var s=b.ship||{},m=jwPayAmt(b,'COD')?'COD':jwPayAmt(b,'TikTok Shop')?'TikTok Shop':'';
+  var badge=b.voided?'<span class="jwi-pill jwi-dn">ຕີກັບ / ຍົກເລີກ</span>':b.jwSet?'<span class="jwi-pill jwi-up">ຮັບເງິນແລ້ວ</span>':m?'<span class="jwi-pill" style="background:#ffedd5;color:#c2410c">'+m+' '+KIP(jwPayAmt(b,m))+'</span>':'<span class="jwi-pill jwi-up">ຈ່າຍແລ້ວ</span>';
+  var r="'"+b.receipt+"'";
+  return '<div style="display:flex;gap:10px;align-items:flex-start;padding:10px 4px;border-bottom:1px dashed var(--line);flex-wrap:wrap">'+
+   '<div style="flex:1;min-width:200px"><b>'+cesc(s.name||(b.ship?'':'—'))+'</b> · <a href="tel:'+aesc(s.phone||'')+'">'+cesc(s.phone||'')+'</a> '+badge+
+    '<div style="font-size:12.5px;color:var(--muted);margin-top:3px">'+cesc(s.addr||'')+'</div>'+
+    '<div style="font-size:12px;color:var(--muted);margin-top:3px">ບິນ '+cesc(b.receipt)+' · '+ymd(b.ts)+' · '+cesc(s.ch||'')+' · '+cesc(s.courier||'')+(s.trk?' · <b style="color:var(--text)">'+cesc(s.trk)+'</b>':'')+' · '+KIP(billNet(b))+' ກີບ</div></div>'+
+   '<div style="display:flex;gap:6px;flex-wrap:wrap">'+(b.ship?'<button class="btn-sm ghost" onclick="shipLabelPrint('+r+')">ໃບຈ່າໜ້າ</button>':'')+
+    (!b.voided&&b.ship&&mode==='ship'?'<button class="btn-sm" onclick="jwSentOpen('+r+')">ສົ່ງແລ້ວ</button>':'')+
+    (!b.voided&&b.ship&&mode==='sent'?'<button class="btn-sm ghost" onclick="jwSentOpen('+r+')">ເລກພັດສະດຸ</button>'+(s.trk?'<button class="btn-sm ghost" onclick="jwTrkCopy('+r+')">ຄັດລອກແຈ້ງລູກຄ້າ</button>':''):'')+
+    (!b.voided&&!b.jwSet&&mode!=='ret'?'<button class="btn-sm ghost" style="color:var(--red)" onclick="voidBill('+r+')">ຕີກັບ</button>':'')+'</div></div>';}).join('')+'</div>';}
+function jwSentOpen(rno){var b=jwFind(rno);if(!b||!b.ship)return;openModal('<h2>ສົ່ງແລ້ວ — ບິນ '+cesc(rno)+'</h2><p style="color:var(--muted);font-size:13px">'+cesc(b.ship.name||'')+' · '+cesc(b.ship.courier||'')+'</p><label>ເລກພັດສະດຸ (ບໍ່ບັງຄັບ)</label><input id="jw_trk" value="'+aesc(b.ship.trk||'')+'" placeholder="ເລກຕິດຕາມຂອງບໍລິສັດຂົນສົ່ງ"><div class="modal-btns"><button class="btn-cancel" onclick="closeModal()">ຍົກເລີກ</button><button class="btn-ok green" onclick="jwSentSave(\''+rno+'\')">ບັນທຶກ</button></div>');}
+function jwSentSave(rno){var b=jwFind(rno);if(!b||!b.ship)return;var t=String((document.getElementById('jw_trk')||{}).value||'').trim().slice(0,60);b.ship.trk=t;if(!b.ship.st){b.ship.st='sent';b.ship.sentTs=Date.now();}logOrder('ສົ່ງອໍເດີ','ບິນ '+rno+(t?' · '+t:''),'');save();closeModal();render();toast('ບັນທຶກແລ້ວ');}
+function jwTrkCopy(rno){var b=jwFind(rno);if(!b||!b.ship)return;var s=b.ship,t='ສະບາຍດີ '+(s.name||'')+' 🙏 '+(state.shopName||'')+' ສົ່ງເຄື່ອງໃຫ້ແລ້ວ ທາງ '+(s.courier||'')+' ເລກພັດສະດຸ: '+(s.trk||'')+(jwPayAmt(b,'COD')?' · ເກັບເງິນປາຍທາງ '+KIP(jwPayAmt(b,'COD'))+' ກີບ':'')+' ຂອບໃຈທີ່ອຸດໜູນ';
+ try{navigator.clipboard.writeText(t).then(function(){toast('ຄັດລອກແລ້ວ — ວາງໃນແຊັດລູກຄ້າ');},function(){prompt('ຄັດລອກຂໍ້ຄວາມນີ້',t);});}catch(e){prompt('ຄັດລອກຂໍ້ຄວາມນີ້',t);}}
+/* ---------- ຮັບເງິນໂອນ COD / TikTok Shop ---------- */
+var _jwSel={};
+function jwSettleOpen(m){if(!jwCanMoney()){toast('ບໍ່ມີສິດ');return;}var P=jwPending(m);_jwSel={};P.forEach(function(b){_jwSel[b.receipt]=1;});jwSettleDraw(m);}
+function jwSettleDraw(m){var P=jwPending(m),g=P.filter(function(b){return _jwSel[b.receipt];}).reduce(function(s,b){return s+jwPayAmt(b,m);},0);
+ openModal('<h2>ຮັບເງິນໂອນ '+cesc(m)+'</h2><p style="font-size:13px;color:var(--muted)">ຕິກບິນທີ່'+(m==='COD'?'ບໍລິສັດຂົນສົ່ງ':'TikTok')+'ໂອນມາຮອບນີ້ · ໃສ່ຍອດທີ່ໄດ້ຮັບແທ້ — ສ່ວນຕ່າງ = ຄ່າທຳນຽມ</p>'+
+  '<div style="max-height:38vh;overflow:auto;margin:8px 0">'+P.map(function(b){var on=_jwSel[b.receipt];return '<label style="display:flex;gap:8px;align-items:center;padding:7px 4px;border-bottom:1px dashed var(--line);font-weight:400"><input type="checkbox"'+(on?' checked':'')+' onchange="_jwSel[\''+b.receipt+'\']=this.checked?1:0;jwSettleDraw(\''+m+'\')"><span style="flex:1">'+cesc((b.ship&&b.ship.name)||'')+' · ບິນ '+cesc(b.receipt)+' · '+ymd(b.ts)+'</span><b>'+KIP(jwPayAmt(b,m))+'</b></label>';}).join('')+'</div>'+
+  '<div class="paysummary"><div class="row"><span>ຍອດບິນທີ່ເລືອກ</span><b id="jw_g">'+KIP(g)+'</b></div></div>'+
+  '<label>ຍອດທີ່ໄດ້ຮັບແທ້ (ກີບ)</label><input id="jw_rcv" type="number" inputmode="numeric" value="'+g+'" oninput="document.getElementById(\'jw_fee\').textContent=KIP(Math.max(0,'+g+'-(+this.value||0)))">'+
+  '<div style="font-size:13px;margin:4px 0 8px">ຄ່າທຳນຽມ: <b id="jw_fee">0</b> ກີບ</div>'+
+  '<label>ເງິນເຂົ້າບັນຊີ</label><select id="jw_to">'+JW_BANKS.map(function(x){return '<option>'+x+'</option>';}).join('')+'</select>'+
+  '<label style="margin-top:8px">ວັນທີໄດ້ຮັບ</label><input id="jw_dt" type="date" value="'+ymd(Date.now())+'">'+
+  '<div class="modal-btns"><button class="btn-cancel" onclick="closeModal()">ຍົກເລີກ</button><button class="btn-ok green" onclick="jwSettleSave(\''+m+'\')">ບັນທຶກ</button></div>');}
+function jwSettleSave(m){var P=jwPending(m).filter(function(b){return _jwSel[b.receipt];});if(!P.length){toast('ເລືອກຢ່າງໜ້ອຍ 1 ບິນ');return;}
+ var g=P.reduce(function(s,b){return s+jwPayAmt(b,m);},0),rcv=Math.round(+document.getElementById('jw_rcv').value||0);if(rcv<=0||rcv>g){toast('ຍອດທີ່ໄດ້ຮັບ ຕ້ອງ > 0 ແລະ ບໍ່ເກີນ '+KIP(g));return;}
+ var dt=document.getElementById('jw_dt').value,ts=dt?new Date(dt+'T12:00:00').getTime():Date.now();if(jwLocked(ts)){jwLockMsg(ts);return;}
+ var id='st'+Date.now().toString(36),x={id:id,ts:ts,method:m,to:document.getElementById('jw_to').value,gross:g,fee:g-rcv,bills:P.map(function(b){return b.receipt;}),by:whoBy()};
+ if(!Array.isArray(state.jwSettles))state.jwSettles=[];state.jwSettles.push(x);P.forEach(function(b){b.jwSet=id;if(b.ship&&!b.ship.st)b.ship.st='sent';});
+ logOrder('ຮັບເງິນໂອນ '+m,P.length+' ບິນ · '+KIP(rcv)+' ກີບ (ຄ່າທຳນຽມ '+KIP(g-rcv)+')','');save();closeModal();render();showSuccess('ບັນທຶກແລ້ວ',KIP(rcv)+' ກີບ ເຂົ້າ '+x.to);}
+function jwSettleVoid(id){if(!isOwner()){toast('ສະເພາະເຈົ້າຂອງ');return;}var x=(state.jwSettles||[]).find(function(s){return s.id===id;});if(!x||x.void)return;if(jwLocked(x.ts)){jwLockMsg(x.ts);return;}
+ if(!confirm('ຍົກເລີກການຮັບເງິນ '+KIP(x.gross-x.fee)+' ກີບ? ບິນຈະກັບໄປ "ລໍເງິນໂອນ"'))return;x.void=true;x.voidBy=whoBy();(state.bills||[]).forEach(function(b){if(b.jwSet===id)delete b.jwSet;});logOrder('ຍົກເລີກຮັບເງິນໂອນ',x.method+' '+KIP(x.gross),'');save();render();}
+/* ---------- ລູກຄ້າ (ຈາກເບີໂທໃນອໍເດີ) ---------- */
+function jwCustHTML(q,qd){var C={};(state.bills||[]).forEach(function(b){if(b.voided||!b.ship)return;var p=String(b.ship.phone||'').replace(/\D/g,'');if(!p)return;var c=C[p]||(C[p]={p:b.ship.phone,n:0,a:0,last:0,name:'',ch:{}});c.n++;c.a+=billNet(b);if(b.ts>c.last){c.last=b.ts;c.name=b.ship.name||c.name;}c.ch[b.ship.ch||'-']=1;});
+ var A=Object.keys(C).map(function(k){return C[k];}).filter(function(c){return !q||c.name.toLowerCase().indexOf(q)>=0||(qd&&String(c.p).replace(/\D/g,'').indexOf(qd)>=0);}).sort(function(a,b){return b.a-a.a;});
+ var rep=A.filter(function(c){return c.n>1;}).length;
+ return '<div class="jwi-grid" style="grid-template-columns:repeat(3,1fr)"><div class="jwi-k"><small>ລູກຄ້າທັງໝົດ</small><b>'+A.length+'</b></div><div class="jwi-k"><small>ຊື້ຊ້ຳ (2+ ເທື່ອ)</small><b>'+rep+'</b></div><div class="jwi-k"><small>ຍອດສະເລ່ຍ / ຄົນ</small><b>'+KIP(A.length?Math.round(A.reduce(function(s,c){return s+c.a;},0)/A.length):0)+'</b></div></div>'+
+  '<div class="jwi-p" style="overflow:auto;margin-top:12px"><table class="tbl"><thead><tr><th>ລູກຄ້າ</th><th>ເບີ</th><th class="r">ຊື້</th><th class="r">ຍອດລວມ</th><th>ຫຼ້າສຸດ</th><th>ຊ່ອງທາງ</th></tr></thead><tbody>'+
+  (A.length?A.slice(0,300).map(function(c){return '<tr><td><b>'+cesc(c.name)+'</b>'+(c.n>1?' <span class="jwi-pill jwi-up">ລູກຄ້າປະຈຳ</span>':'')+'</td><td><a href="tel:'+aesc(c.p)+'">'+cesc(c.p)+'</a></td><td class="r">'+c.n+'</td><td class="r">'+KIP(c.a)+'</td><td>'+ymd(c.last)+'</td><td>'+cesc(Object.keys(c.ch).join(', '))+'</td></tr>';}).join(''):'<tr><td colspan="6" class="jwi-empty">ຍັງບໍ່ມີ</td></tr>')+'</tbody></table></div>';}
+/* ---------- ທຶນ ແລະ ສ່ວນແບ່ງ (ສະເພາະເຈົ້າຂອງບັນທຶກ, ນາຍທຶນເບິ່ງໄດ້) ---------- */
+var JW_CAP_K={'in':'ລົງທຶນ','share':'ຈ່າຍສ່ວນແບ່ງກຳໄລ','draw':'ຖອນທຶນຄືນ'},JW_VIA={GOODS:'ເປັນສິນຄ້າ',EQUIP:'ເປັນອຸປະກອນ'};
+function jwSplit(net,carryIn,c){var base=net+Math.min(0,+carryIn||0);if(base<=0)return {base:base,reserve:0,dist:0,pI:0,pO:0,carryOut:base,carryIn:Math.min(0,+carryIn||0)};
+ var reserve=Math.round(base*(+c.reserve||0)/100),dist=base-reserve,pI=Math.round(dist*(+c.pInv||0)/100);return {base:base,reserve:reserve,dist:dist,pI:pI,pO:dist-pI,carryOut:0,carryIn:Math.min(0,+carryIn||0)};}
+function jwCarryBefore(mon){var C=state.jwClose||{},ks=Object.keys(C).filter(function(k){return k<mon;}).sort();return ks.length?(+C[ks[ks.length-1]].carryOut||0):0;}
+function jwCapSum(){var o={inv:{cash:0,goods:0,equip:0,share:0,draw:0,earned:0},op:{cash:0,goods:0,equip:0,share:0,draw:0,earned:0}};
+ (state.jwCap||[]).forEach(function(x){if(x.void)return;var w=o[x.who==='op'?'op':'inv'],a=+x.amt||0;if(x.kind==='in'){if(x.via==='GOODS')w.goods+=a;else if(x.via==='EQUIP')w.equip+=a;else w.cash+=a;}else if(x.kind==='share')w.share+=a;else w.draw+=a;});
+ var C=state.jwClose||{};Object.keys(C).forEach(function(k){o.inv.earned+=+C[k].pI||0;o.op.earned+=+C[k].pO||0;});return o;}
+function jwCapOpen(){if(!isOwner()){toast('ສະເພາະເຈົ້າຂອງ');return;}var c=jwCfg();
+ openModal('<h2>ບັນທຶກທຶນ / ຈ່າຍສ່ວນແບ່ງ</h2><label>ລາຍການ</label><select id="jc_k" onchange="document.getElementById(\'jc_vx\').style.display=this.value===\'in\'?\'\':\'none\'">'+Object.keys(JW_CAP_K).map(function(k){return '<option value="'+k+'">'+JW_CAP_K[k]+'</option>';}).join('')+'</select>'+
+  '<label style="margin-top:8px">ຂອງໃຜ</label><select id="jc_w"><option value="inv">'+cesc(c.inv)+'</option><option value="op">'+cesc(c.op)+'</option></select>'+
+  '<label style="margin-top:8px">ຜ່ານ</label><select id="jc_v">'+JW_BANKS.map(function(x){return '<option>'+x+'</option>';}).join('')+'<optgroup id="jc_vx" label="ລົງທຶນເປັນສິ່ງຂອງ"><option value="GOODS">ເປັນສິນຄ້າ (ເຂົ້າສະຕ໋ອກ)</option><option value="EQUIP">ເປັນອຸປະກອນ (ກ້ອງ, ໄຟ …)</option></optgroup></select>'+
+  '<p style="font-size:12px;color:var(--muted);margin-top:4px">ບໍ່ໃຊ້ເງິນສົດລິ້ນຊັກ — ເພື່ອບໍ່ໃຫ້ຍອດນັບເງິນປິດກະຜິດ. ຖ້າເປັນເງິນສົດ ໃຫ້ຝາກເຂົ້າທະນາຄານກ່ອນ.</p>'+
+  '<label style="margin-top:8px">ຈຳນວນ (ກີບ)</label><input id="jc_a" type="number" inputmode="numeric"><label style="margin-top:8px">ວັນທີ</label><input id="jc_d" type="date" value="'+ymd(Date.now())+'"><label style="margin-top:8px">ໝາຍເຫດ</label><input id="jc_n" placeholder="ເຊັ່ນ ກ້ອງ Sony + ໄຟ 2 ໂຕ / ສ່ວນແບ່ງເດືອນ 11">'+
+  '<div class="modal-btns"><button class="btn-cancel" onclick="closeModal()">ຍົກເລີກ</button><button class="btn-ok green" onclick="jwCapSave()">ບັນທຶກ</button></div>');}
+function jwCapSave(){var k=document.getElementById('jc_k').value,v=document.getElementById('jc_v').value,a=Math.round(+document.getElementById('jc_a').value||0),dt=document.getElementById('jc_d').value,ts=dt?new Date(dt+'T12:00:00').getTime():Date.now();
+ if(a<=0){toast('ໃສ່ຈຳນວນ');return;}if(k!=='in'&&JW_VIA[v]){toast('ຈ່າຍ / ຖອນ ຕ້ອງຜ່ານບັນຊີທະນາຄານ');return;}if(jwLocked(ts)){jwLockMsg(ts);return;}
+ if(!Array.isArray(state.jwCap))state.jwCap=[];state.jwCap.push({id:'cp'+Date.now().toString(36),ts:ts,kind:k,who:document.getElementById('jc_w').value,via:v,amt:a,note:String(document.getElementById('jc_n').value||'').slice(0,200),by:whoBy()});
+ logOrder('ທຶນ / ສ່ວນແບ່ງ',JW_CAP_K[k]+' '+KIP(a)+' ກີບ','');save();closeModal();render();toast('ບັນທຶກແລ້ວ');}
+function jwCapVoid(id){if(!isOwner())return;var x=(state.jwCap||[]).find(function(c){return c.id===id;});if(!x||x.void)return;if(jwLocked(x.ts)){jwLockMsg(x.ts);return;}if(!confirm('ຍົກເລີກລາຍການ '+KIP(x.amt)+' ກີບ?'))return;x.void=true;x.voidBy=whoBy();save();render();}
+/* ---------- ປິດງວດ (ເດືອນທີ່ຜ່ານໄປແລ້ວ) ---------- */
+function jwCloseMonth(mon){if(!isOwner()){toast('ສະເພາະເຈົ້າຂອງ');return;}var C=state.jwClose||(state.jwClose={});if(C[mon])return;
+ var later=Object.keys(C).filter(function(k){return k>mon;});if(later.length){toast('ມີເດືອນຫຼັງປິດແລ້ວ ('+later.join(', ')+')');return;}
+ var inM=function(ts){return jwMonth(ts)===mon;},X=jwCalc(inM),c=X.c,S=jwSplit(X.net,jwCarryBefore(mon),c);
+ openModal('<h2>ປິດງວດ '+mon+'</h2><div class="paysummary"><div class="row"><span>ຍອດຂາຍ</span><b>'+KIP(X.sales)+'</b></div><div class="row"><span>ກຳໄລສຸດທິ</span><b>'+KIP(X.net)+'</b></div>'+(S.carryIn?'<div class="row"><span>ຂາດທຶນຍົກມາ</span><b>'+KIP(S.carryIn)+'</b></div>':'')+
+  '<div class="row"><span>'+cesc(c.inv)+'</span><b>'+KIP(S.pI)+'</b></div><div class="row"><span>'+cesc(c.op)+'</span><b>'+KIP(S.pO)+'</b></div>'+(S.reserve?'<div class="row"><span>ກັນທຶນ</span><b>'+KIP(S.reserve)+'</b></div>':'')+(S.carryOut<0?'<div class="row"><span>ຂາດທຶນຍົກໄປເດືອນໜ້າ</span><b>'+KIP(S.carryOut)+'</b></div>':'')+'</div>'+
+  '<p style="font-size:13px;color:var(--muted)">ປິດແລ້ວ: ບິນ, ລາຍຈ່າຍ, ການຮັບເງິນໂອນ ແລະ ທຶນ ຂອງເດືອນນີ້ ແກ້ / ຍົກເລີກ ບໍ່ໄດ້. ຕົວເລກສ່ວນແບ່ງຖືກບັນທຶກໄວ້ ເປັນ "ຍອດຄ້າງຈ່າຍ" ຈົນກວ່າຈະບັນທຶກການຈ່າຍ.</p>'+
+  '<div class="modal-btns"><button class="btn-cancel" onclick="closeModal()">ຍົກເລີກ</button><button class="btn-ok green" onclick="jwCloseSave(\''+mon+'\')">ປິດງວດ</button></div>');}
+function jwCloseSave(mon){var C=state.jwClose||(state.jwClose={});if(C[mon])return;var inM=function(ts){return jwMonth(ts)===mon;},X=jwCalc(inM),c=X.c,S=jwSplit(X.net,jwCarryBefore(mon),c);
+ C[mon]={ts:Date.now(),by:whoBy(),sales:X.sales,cogs:X.cogs,opex:X.opex,net:X.net,carryIn:S.carryIn,base:S.base,reserve:S.reserve,pI:S.pI,pO:S.pO,carryOut:S.carryOut,inv:c.inv,op:c.op,pInv:+c.pInv||0};
+ logOrder('ປິດງວດ',mon+' · ກຳໄລ '+KIP(X.net)+' · '+c.inv+' '+KIP(S.pI)+' · '+c.op+' '+KIP(S.pO),'');save();closeModal();render();showSuccess('ປິດງວດ '+mon+' ແລ້ວ','');}
+function jwReopen(mon){if(!isOwner())return;var C=state.jwClose||{};if(!C[mon])return;if(Object.keys(C).some(function(k){return k>mon;})){toast('ເປີດຄືນໄດ້ສະເພາະເດືອນທີ່ປິດຫຼ້າສຸດ');return;}
+ if(!confirm('ເປີດງວດ '+mon+' ຄືນ? ຕົວເລກສ່ວນແບ່ງຂອງເດືອນນີ້ຈະຖືກລຶບ ແລະ ຄິດໃໝ່ຕອນປິດອີກເທື່ອ'))return;delete C[mon];logOrder('ເປີດງວດຄືນ',mon,'');save();render();}
+function jwCapHTML(rg){var c=jwCfg(),S=jwCapSum(),own=isOwner(),mon=rg[0].slice(0,7),C=state.jwClose||{};
+ var full=rg[0].slice(8)==='01'&&rg[0].slice(0,7)===rg[1].slice(0,7)&&rg[1]===ymd(new Date(+mon.slice(0,4),+mon.slice(5),0).getTime())&&rg[1]<ymd(Date.now());
+ var card=function(w,nm,ic){var s=S[w],tot=s.cash+s.goods+s.equip,owed=s.earned-s.share;return '<div class="jwi-p"><h3><span style="display:flex;gap:7px;align-items:center">'+jwiI(ic,'var(--tiff-deep)',18)+cesc(nm)+'</span><small>ສະສົມທັງໝົດ</small></h3>'+
+  '<div class="jwi-row"><div class="t"><span>ລົງທຶນ</span><b>'+KIP(tot)+'</b></div><div style="font-size:12px;color:var(--muted)">ເງິນ '+KIP(s.cash)+' · ສິນຄ້າ '+KIP(s.goods)+' · ອຸປະກອນ '+KIP(s.equip)+(s.draw?' · ຖອນຄືນ '+KIP(s.draw):'')+'</div></div>'+
+  '<div class="jwi-row"><div class="t"><span>ສ່ວນແບ່ງທີ່ໄດ້ (ເດືອນທີ່ປິດແລ້ວ)</span><b>'+KIP(s.earned)+'</b></div></div><div class="jwi-row"><div class="t"><span>ຈ່າຍແລ້ວ</span><b>'+KIP(s.share)+'</b></div><div class="jwi-tr"><i style="width:'+(s.earned?Math.min(100,Math.round(s.share/s.earned*100)):0)+'%;background:var(--tiff)"></i></div></div>'+
+  '<div class="jwi-row"><div class="t"><span><b>ຄ້າງຈ່າຍ</b></span><b style="color:'+(owed>0?'var(--orange)':'var(--green)')+'">'+KIP(owed)+'</b></div></div></div>';};
+ var L=(state.jwCap||[]).slice().sort(function(a,b){return b.ts-a.ts;}).slice(0,15);
+ return '<div class="jwi-top" style="margin-top:18px"><div><h2 style="font-size:18px;display:flex;align-items:center;gap:8px">'+jwiI('bank','var(--tiff-deep)',20)+'ທຶນ ແລະ ສ່ວນແບ່ງ</h2><small>ນາຍທຶນ ແລະ ຜູ້ບໍລິຫານ · ຍອດສະສົມ</small></div>'+
+   '<div class="jwi-seg">'+(own?'<button onclick="jwCapOpen()">+ ບັນທຶກທຶນ / ຈ່າຍສ່ວນແບ່ງ</button>':'')+(full?(C[mon]?'<span class="jwi-pill jwi-up">ປິດງວດ '+mon+' ແລ້ວ</span>'+(own?'<button onclick="jwReopen(\''+mon+'\')">ເປີດງວດຄືນ</button>':''):(own?'<button class="on" onclick="jwCloseMonth(\''+mon+'\')">ປິດງວດ '+mon+'</button>':'<span class="jwi-pill">ງວດ '+mon+' ຍັງບໍ່ປິດ</span>')):'')+'</div></div>'+
+  '<div class="jwi-2" style="grid-template-columns:1fr 1fr">'+card('inv',c.inv,'brief')+card('op',c.op,'user')+'</div>'+
+  (L.length?'<div class="jwi-p" style="margin-top:12px;overflow:auto"><h3>ລາຍການຫຼ້າສຸດ</h3><table class="tbl"><tbody>'+L.map(function(x){return '<tr style="'+(x.void?'opacity:.45;text-decoration:line-through':'')+'"><td>'+ymd(x.ts)+'</td><td>'+JW_CAP_K[x.kind]+'</td><td>'+cesc(x.who==='op'?c.op:c.inv)+'</td><td>'+cesc(JW_VIA[x.via]||x.via)+'</td><td>'+cesc(x.note||'')+'</td><td class="r"><b>'+KIP(x.amt)+'</b></td><td>'+(own&&!x.void?'<button class="btn-sm ghost" onclick="jwCapVoid(\''+x.id+'\')">ຍົກເລີກ</button>':'')+'</td></tr>';}).join('')+'</tbody></table></div>':'');}
 /* ===== ຂາຍອອນລາຍ: ຂໍ້ມູນຜູ້ຮັບ + ໃບຈ່າໜ້າກ່ອງ (ຮ້ານເຄື່ອງປະດັບ) ===== */
 var SHIP_COURIERS=['ອານຸສິດ','HAL','ມີໄຊ','ຮຸ່ງອາລຸນ','ສົ່ງເອງ / Rider','ອື່ນໆ'],SHIP_CH=['TikTok','Facebook','WhatsApp / LINE','ໜ້າຮ້ານ'];
 function shipPayHTML(mem){if(!(typeof isJewel==='function'&&isJewel()))return '';var sh=payState.ship;
@@ -10856,7 +10982,7 @@ function shipLabelHTML(b,bc){var s=b.ship||{},d=new Date(b.ts),fd=('0'+d.getDate
   '<div class="lb"><div class="sec sm"><span class="k">ຜູ້ສົ່ງ</span> <b>'+cesc(state.shopName||'')+'</b>'+(state.shopPhone?' · ໂທ '+cesc(state.shopPhone):'')+(state.shopAddr?'<br>'+cesc(state.shopAddr):'')+'</div>'+
   '<div class="sec to"><div class="k">ຜູ້ຮັບ</div><div class="nm">'+cesc(s.name||'')+'</div><div class="ph">'+cesc(s.phone||'')+'</div><div class="ad">'+cesc(s.addr||'')+'</div></div>'+
   '<div class="sec">'+(s.cod>0?'<div class="cod">ເກັບເງິນປາຍທາງ COD<b>'+KIP(s.cod)+' ກີບ</b></div>':'<div class="paid">✔ ຈ່າຍແລ້ວ — ບໍ່ເກັບເງິນ</div>')+
-  '<div class="row"><span>ຂົນສົ່ງ: <b>'+cesc(s.courier||'')+'</b></span><span>'+cesc(s.ch||'')+'</span></div>'+(s.note?'<div style="margin-top:1mm"><b>ໝາຍເຫດ:</b> '+cesc(s.note)+'</div>':'')+'</div>'+
+  '<div class="row"><span>ຂົນສົ່ງ: <b>'+cesc(s.courier||'')+'</b></span><span>'+cesc(s.ch||'')+'</span></div>'+(s.trk?'<div style="margin-top:1mm">ເລກພັດສະດຸ: <b>'+cesc(s.trk)+'</b></div>':'')+(s.note?'<div style="margin-top:1mm"><b>ໝາຍເຫດ:</b> '+cesc(s.note)+'</div>':'')+'</div>'+
   '<div class="sec sm"><b>'+n+' ຊິ້ນ:</b> '+items+'</div>'+
   '<div class="sec bc">'+(bc||'')+'<div class="row sm"><span>ບິນ '+cesc(b.receipt)+'</span><span>'+fd+'</span></div></div></div>'+
   '<script>function sz(v){try{localStorage.setItem("shipLblSize",v)}catch(e){}document.body.className=v==="80"?"s80":"s100";document.getElementById("pg").textContent=v==="80"?"@page{size:80mm auto;margin:0}":"@page{size:100mm 150mm;margin:0}";[].forEach.call(document.querySelectorAll(".bar button[data-s]"),function(x){x.classList.toggle("on",x.dataset.s===v)});}sz("'+(size==='80'?'80':'100x150')+'");window.onload=function(){setTimeout(function(){window.print()},500)};<\/script></body></html>';}
@@ -14437,7 +14563,7 @@ function printHTML(html){__rcptHTML=html;var pa=document.getElementById('printAr
 function printLast(){if(__rcptHTML)printHTML(__rcptHTML);}
 function printReceipt(rno){var b=(state.bills||[]).find(function(x){return x.receipt===rno;});if(!b){toast('ບໍ່ພົບບິນ');return;}printHTML(buildReceiptHTML(b));}
 /* ===== VOID / REFUND ບິນ ===== */
-function voidBill(rno){var b=(state.bills||[]).find(function(x){return x.receipt===rno;});if(!b){toast('ບໍ່ພົບບິນ');return;}if(b.voided){toast('ບິນນີ້ຖືກຍົກເລີກແລ້ວ');return;}
+function voidBill(rno){var b=(state.bills||[]).find(function(x){return x.receipt===rno;});if(!b){toast('ບໍ່ພົບບິນ');return;}if(jwLocked(b.ts)){jwLockMsg(b.ts);return;}if(b.jwSet){toast('ບິນນີ້ຮັບເງິນໂອນແລ້ວ — ຍົກເລີກການຮັບເງິນກ່ອນ (ອໍເດີອອນລາຍ › ປະຫວັດຮັບເງິນ)');return;}if(b.voided){toast('ບິນນີ້ຖືກຍົກເລີກແລ້ວ');return;}
  var _hv=htPosVoidCheck(b);if(_hv){toast(_hv);return;}
  if(sodOn('void')&&b.cashier&&b.cashier===whoBy()){toast('ຍົກເລີກບິນທີ່ຕົນເອງເກັບເງິນບໍ່ໄດ້ (ແຍກໜ້າທີ່) — ໃຫ້ຄົນອື່ນ/ຜູ້ຈັດການເຮັດ');return;}
  if(b.deposit&&!isOwner()){toast('ບິນມັດຈຳຍົກເລີກບໍ່ໄດ້ — ມັດຈຳບໍ່ຄືນ (ສະເພາະເຈົ້າຂອງ ແກ້ກໍລະນີຄີຜິດ)');return;}
@@ -14447,7 +14573,7 @@ function voidBill(rno){var b=(state.bills||[]).find(function(x){return x.receipt
   '<div class="modal-btns"><button class="btn-cancel" onclick="closeModal()">ຍົກເລີກ</button><button class="btn-ok" style="background:var(--red)" onclick="doVoidBill(\''+rno+'\')">ຍົກເລີກບິນນີ້</button></div>');};
  if(!can('voidBill')){requireOverride('voidBill','Void ບິນ '+rno+' ('+KIP(b.total)+' ກີບ)',doIt);return;}
  doIt();}
-function doVoidBill(rno){var b=(state.bills||[]).find(function(x){return x.receipt===rno;});if(!b)return;
+function doVoidBill(rno){var b=(state.bills||[]).find(function(x){return x.receipt===rno;});if(!b)return;if(jwLocked(b.ts)){jwLockMsg(b.ts);return;}
  var rsn=(document.getElementById('vd_rsn').value||'').trim();if(!rsn){toast('ກະລຸນາໃສ່ເຫດຜົນ');return;}
  var _vm=document.querySelector('input[name=vd_mode]:checked');if(!_vm){toast('ເລືອກວ່າ ຄືນສະຕ໋ອກ ຫຼື ເປັນຂອງເສຍ');return;}var retStk=_vm.value==='ret';if(b.gc)gcVoid(b);if(b.deposit&&b.resvId){var _rr=rvFind(b.resvId);if(_rr&&_rr.dep)_rr.dep.voided=true;}
  if(retStk)(b.items||[]).forEach(function(line){lineBomOf(line).forEach(function(bm){if(state.ingredients[bm[0]])addStockAtM(line.code,bm[0],b.loc||curLoc(),bm[1]*line.qty,'ຄືນ-Void ບິນ',rno+' '+line.qty+'× '+line.name);});});
@@ -14497,7 +14623,7 @@ function renderRefund(rno){var b=(state.bills||[]).find(function(x){return x.rec
   '<div class="modal-btns"><button class="btn-cancel" onclick="closeModal()">ຍົກເລີກ</button><button class="btn-ok" style="background:var(--orange)" onclick="doRefund(\''+rno+'\')">ຄືນເງິນ</button></div>');}
 function rfChg(rno,id,d){var b=(state.bills||[]).find(function(x){return x.receipt===rno;});var it=(b.items||[]).find(function(x){return String(x.id)===String(id);});if(it)id=it.id;if(!it)return;
  var left=it.qty-refundedQty(b,it);var v=(_rfSel[id]||0)+d;if(v<0)v=0;if(v>left)v=left;_rfSel[id]=v;renderRefund(rno);}
-function doRefund(rno){var b=(state.bills||[]).find(function(x){return x.receipt===rno;});if(!b)return;
+function doRefund(rno){var b=(state.bills||[]).find(function(x){return x.receipt===rno;});if(!b)return;if(jwLocked(b.ts)){jwLockMsg(b.ts);return;}
  var rsn=(document.getElementById('rf_rsn').value||'').trim();if(!rsn){toast('ໃສ່ເຫດຜົນ');return;}
  var retStk=(document.getElementById('rf_stk')||{}).checked;
  var items=[],amt=0;

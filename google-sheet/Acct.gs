@@ -50,6 +50,11 @@ function acctDays_(st, from, to) {
     if (sum > 0) lines.forEach(function (l) { flo[d][l[0]] = (flo[d][l[0]] || 0) + l[1] / sum * aftN; }); else flo[d]['-'] = (flo[d]['-'] || 0) + aftN;
   });
   (st.expenses || []).forEach(function (e) { if (!e) return; var d = acctDayKey_(e.ts || 0); if (!inR(d)) return; var o = day(d), c = e.cat || 'ອື່ນໆ'; o.expenses[c] = (o.expenses[c] || 0) + (+e.amount || 0); });
+  /* online shop: money the courier / platform transferred (settles) and partner capital (ERP books them) — only present when used */
+  (st.jwSettles || []).forEach(function (x) { if (!x || x.void) return; var d = acctDayKey_(x.ts || 0); if (!inR(d)) return; var o = day(d); o.settles = o.settles || {};
+    var k = (x.method || 'COD') + '>' + (x.to || 'ໂອນ BCEL'), s = o.settles[k] || (o.settles[k] = { gross: 0, fee: 0 }); s.gross += +x.gross || 0; s.fee += +x.fee || 0; });
+  (st.jwCap || []).forEach(function (x) { if (!x || x.void) return; var d = acctDayKey_(x.ts || 0); if (!inR(d)) return; var o = day(d); o.capital = o.capital || {};
+    var k = (x.kind === 'in' ? 'in' : 'draw') + '|' + (x.who === 'op' ? 'op' : 'inv') + '|' + (x.via || 'ໂອນ BCEL'); o.capital[k] = (o.capital[k] || 0) + (+x.amt || 0); });
   var ing = st.ingredients || {};
   (st.stockLog || []).forEach(function (l) { if (!l) return; var d = acctDayKey_(l.ts || 0); if (!inR(d)) return; var c = +(ing[l.code] && ing[l.code].cost) || 0, dl = +l.delta || 0;
     if (l.reason === 'ເສຍຫາຍ' && dl < 0) day(d).waste += -dl * c; else if (l.reason === 'ນັບປັບສະຕ໋ອກ' && dl < 0) day(d).shortage += -dl * c; });
@@ -59,6 +64,8 @@ function acctDays_(st, from, to) {
     ['sales', 'svc', 'vat', 'tips', 'fees', 'refunds', 'cogs', 'credit', 'depUsed', 'waste', 'shortage', 'cashDiff'].forEach(function (k) { o[k] = Math.round(o[k]); });
     ['pay', 'creditPays', 'deposits', 'expenses'].forEach(function (k) { Object.keys(o[k]).forEach(function (m) { o[k][m] = Math.round(o[k][m]); }); });
     o.voids.amt = Math.round(o.voids.amt);
+    if (o.settles) Object.keys(o.settles).forEach(function (k) { o.settles[k].gross = Math.round(o.settles[k].gross); o.settles[k].fee = Math.round(o.settles[k].fee); });
+    if (o.capital) Object.keys(o.capital).forEach(function (k) { o.capital[k] = Math.round(o.capital[k]); });
     ks.forEach(function (k) { o.byCat[k] = Math.round(fl[k]); });
     if (ks.length) { var big = ks.sort(function (a, b) { return o.byCat[b] - o.byCat[a]; })[0], res = o.sales - ks.reduce(function (a, k) { return a + o.byCat[k]; }, 0); o.byCat[big] += res; }
   });
