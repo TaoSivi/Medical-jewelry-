@@ -3355,7 +3355,7 @@ html[data-biz="medical"] body #app:not(.cust) .ordbar .cats>.cat{flex:0 0 auto}
     <div class="navsec" data-g="cash">ກະ & ເງິນ</div>
     <button class="navitem" data-v="shift"><span class="ic"></span> ເປີດ-ປິດກະ (ນັບເງິນ)</button>
     <button class="navitem" data-v="chk"><span class="ic"></span> ລາຍການເຮັດປະຈຳກະ <span class="live" id="chkBadge" style="display:none"></span></button>
-    <button class="navitem" data-v="jwinv"><span class="ic"></span> ສຳລັບນາຍທຶນ</button>
+    <button class="navitem" data-v="jwinv"><span class="ic"></span> Dashboard</button>
     <button class="navitem" data-v="history"><span class="ic"></span> ປະຫວັດການຂາຍ</button>
     <button class="navitem" data-v="expense"><span class="ic"></span> ລາຍຈ່າຍ</button>
     <button class="navitem" data-v="debt"><span class="ic"></span> ໜີ້ຄ້າງ</button>
@@ -6676,7 +6676,7 @@ function navGo(){var f=document.querySelector('#sidebar .navitem.nvfirst');if(f)
 function toggleDrawer(on){var a=document.getElementById('app');if(!a)return;if(on===undefined)on=!a.classList.contains('drawer');a.classList.toggle('drawer',!!on);}
 function renderBottomNav(){var el=document.getElementById('bnav');if(!el)return;if(isCust()||!curUser()){el.innerHTML='';return;}
  var cand=[['tables',bizCur()==='mart'?'ຂາຍ':'ໂຕະ'],['kitchen','ຄົວ'],['history','ປະຫວັດ'],['dash','ພາບລວມ'],['stock','ສະຕ໋ອກ'],['members','ສະມາຊິກ'],['bar','ບາ'],['waiter','ເສີບ'],['resv','ຈອງ'],['chk','ເຊັກລິດ'],['req','ເບີກ'],['count','ນັບສາງ'],['waste','ແຈ້ງເສຍ'],['delivery','Delivery'],['transfer','ໂອນ'],['purchase','ຈັດຊື້']].filter(function(x){return canView(x[0]);}).slice(0,4);
- var cur=(view==='order')?'tables':(view==='transfer'||view==='xfer'?'stock':view);if(curUser()&&curUser().role==='purchasing')cand=[['purchase','ຈັດຊື້'],['stock','ສະຕ໋ອກ']];if(jwIsInv())cand=[['jwinv','ນາຍທຶນ']];
+ var cur=(view==='order')?'tables':(view==='transfer'||view==='xfer'?'stock':view);if(curUser()&&curUser().role==='purchasing')cand=[['purchase','ຈັດຊື້'],['stock','ສະຕ໋ອກ']];if(jwIsInv())cand=[['jwinv','Dashboard']];
  el.innerHTML=cand.map(function(x){return '<button class="'+(cur===x[0]?'on':'')+'" onclick="setView(\''+x[0]+'\')"><span class="bi">'+navSvg(x[0])+'</span>'+x[1]+'</button>';}).join('')+'<button onclick="toggleDrawer(true)"><span class="bi">'+navSvg('more')+'</span>ເພີ່ມເຕີມ</button>';}
 function tickClock(){var el=document.getElementById('tbDate');if(!el)return;var d=new Date();var dn=['ວັນອາທິດ','ວັນຈັນ','ວັນອັງຄານ','ວັນພຸດ','ວັນພະຫັດ','ວັນສຸກ','ວັນເສົາ'];
  var cu=(typeof curUser==='function'&&state)?curUser():null;el.innerHTML=(cu?'<span class="tb-hi">'+greetHi()+', '+cesc(cu.name||'')+'</span> · ':'')+cesc(dn[d.getDay()]+' '+d.getDate()+'/'+(d.getMonth()+1)+'/'+d.getFullYear()+' · '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)+((state&&state.locations&&state.locations.length>1)?' · 📍'+locName(curLoc()):''));}
@@ -10764,7 +10764,7 @@ function renderJwInv(R){jwiCSS();var rg=jwiRange(),f0=jwiDay(rg[0]),f1=jwiDay(rg
  var payK=Object.keys(pay).sort(function(a,b){return pay[b]-pay[a];}),chK=Object.keys(ch).sort(function(a,b){return ch[b].a-ch[a].a;});
  var loss=X.net<0,wfT=Math.max(X.sales,X.cogs+X.opex)||1;
  R.innerHTML='<div class="jwi" data-notr>'+
-  '<div class="jwi-top"><div><h2>📊 ສຳລັບນາຍທຶນ</h2><small>'+cesc(state.shopName||'')+' · '+rg[2]+' · '+rg[0].slice(8)+'/'+rg[0].slice(5,7)+' → '+rg[1].slice(8)+'/'+rg[1].slice(5,7)+(jwIsInv()?' · ເບິ່ງຢ່າງດຽວ':'')+'</small></div>'+
+  '<div class="jwi-top"><div><h2>📊 Dashboard</h2><small>'+cesc(state.shopName||'')+' · '+rg[2]+' · '+rg[0].slice(8)+'/'+rg[0].slice(5,7)+' → '+rg[1].slice(8)+'/'+rg[1].slice(5,7)+(jwIsInv()?' · ເບິ່ງຢ່າງດຽວ':'')+'</small></div>'+
    '<div class="jwi-seg">'+seg('today','ມື້ນີ້')+seg('yday','ມື້ວານ')+seg('7d','7 ມື້')+seg('month','ເດືອນນີ້')+seg('lmonth','ເດືອນກ່ອນ')+'<input type="month" value="'+aesc(JWI.r==='pick'?JWI.m:'')+'" onchange="jwiSet(\'pick\',this.value)" title="ເລືອກເດືອນ"></div></div>'+
   '<div class="jwi-hero"><div style="position:relative;z-index:1"><div class="jwi-lbl">'+(loss?'ຂາດທຶນ':'ກຳໄລສຸດທິ')+'</div><div class="jwi-big">'+num(X.net)+'<span class="u">ກີບ</span></div>'+
     '<span class="jwi-pill">ອັດຕາກຳໄລ '+pct(X.net,X.sales)+'%</span>'+dlt(X.net,P.net)+(P.n||P.net?'<span style="font-size:12px;opacity:.8">ທຽບ '+nd+' ມື້ກ່ອນໜ້າ</span>':'')+
