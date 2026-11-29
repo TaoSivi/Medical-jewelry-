@@ -4671,10 +4671,15 @@ function openTableQR(name){const q=ensureQR(name),needPin=(state.qrPinRequired!=
  const box=document.getElementById('qrbox');box.innerHTML='<div style="padding:40px;color:#94a3b8"></div>';loadQRLib(function(){box.innerHTML='';if(window.QRCode)new QRCode(box,{text:url,width:210,height:210,correctLevel:QRCode.CorrectLevel.H});else box.innerHTML='<div style="padding:40px;color:#94a3b8">ໂຫຼດ QR ບໍ່ໄດ້</div>';});}
 function regenQR(name){try{chatClear(name);}catch(e){}delete state.qr[name];ensureQR(name);openTableQR(name);}
 function renderOrder(R){const t=state.tables[state.activeTable];
- R.innerHTML=`<div id="orderWrap"><div class="menupane"><div class="ordbar"><div class="cats">${Object.keys(MSRC()).map(cat=>`<button class="cat ${cat===state.activeCat?'active':''}" data-cat="${cat.replace(/"/g,'&quot;')}" onclick="setCat(this.getAttribute('data-cat'))"><span class="ci">${catIcon(cat,22)}</span><span class="ct"><b>${cat}</b><small>${catCount(cat)} ເມນູ</small></span></button>`).join('')}</div><div class="ordtools" id="ordTools"></div></div>
+ if(allCatOn()&&!_allInit){_allInit=true;state.activeCat='__ALL';state.activeSub=null;}
+ R.innerHTML=`<div id="orderWrap"><div class="menupane"><div class="ordbar"><div class="cats">${allCatOn()?`<button class="cat ${state.activeCat==='__ALL'?'active':''}" data-cat="__ALL" onclick="setCat('__ALL')"><span class="ci">${catIcon('ທັງໝົດ',22)}</span><span class="ct"><b>ທັງໝົດ</b><small>${Object.keys(MSRC()).reduce(function(a,c){return a+catCount(c);},0)} ເມນູ</small></span></button>`:''}${Object.keys(MSRC()).map(cat=>`<button class="cat ${cat===state.activeCat?'active':''}" data-cat="${cat.replace(/"/g,'&quot;')}" onclick="setCat(this.getAttribute('data-cat'))"><span class="ci">${catIcon(cat,22)}</span><span class="ct"><b>${cat}</b><small>${catCount(cat)} ເມນູ</small></span></button>`).join('')}</div><div class="ordtools" id="ordTools"></div></div>
   <div class="subcats" id="subcats"></div><div class="products" id="products"></div></div>
   <button class="cartbar" id="cartBar" onclick="toggleCartSheet(true)"></button><div class="cartmask" onclick="toggleCartSheet(false)"></div><div class="cart"><div class="cart-grab" onclick="toggleCartSheet(false)"></div><div class="cart-top">${t.dl?`<div class="dl-head">${dlTag(t)}</div>`:`<button onclick="${bizCur()==='medical'?'openCardPick()':'openMoveTable()'}"> ${state.activeTable}${bizCur()==='medical'?' ▾':''}</button>`}<button onclick="openCustomer()" title="${cesc(t.customer||'')}">${t.customer?cesc(String(t.customer).replace(/\s*\([^)]*\)\s*$/,''))+(t.memberId?'<span class="ct-sub">ສະມາຊິກ</span>':''):'+ ເລືອກລູກຄ້າ'}</button><button class="cart-x" aria-label="ປິດກະຕ່າ" onclick="toggleCartSheet(false)">✕</button></div>
    <div class="cart-items" id="cartItems"></div><div class="cart-foot" id="cartFoot"></div></div></div>`;renderSubcats();renderProducts();renderCart();}
+/* ເຄື່ອງປະດັບ: ໝວດ "ທັງໝົດ" (__ALL) ເປັນໝວດທຳອິດ ແລະ ເປີດມາເຫັນທັງໝົດກ່ອນ */
+var _allInit=false;function allCatOn(){return typeof isJewel==='function'&&isJewel()&&!isCust();}
+function catSubsOf(M){if(state.activeCat==='__ALL'&&allCatOn()){var r={};Object.keys(M).forEach(function(c){Object.keys(M[c]||{}).forEach(function(s){r[s]=(r[s]||[]).concat(M[c][s]||[]);});});return r;}return M[state.activeCat]||{};}
+function catFix(M){if(state.activeCat==='__ALL'&&allCatOn())return;if(!M[state.activeCat])state.activeCat=Object.keys(M)[0];}
 function setCat(cat){state.activeCat=cat;state.activeSub=null;var bs=document.querySelectorAll('.cats .cat');for(var i=0;i<bs.length;i++)bs[i].classList.toggle('active',bs[i].getAttribute('data-cat')===cat);renderSubcats();renderProducts();}
 /* ===== ເມນູໜ້າລູກຄ້າ: ຊ່ອງຄົ້ນຫາ (ຄົ້ນທຸກໝວດ) + ປຸ່ມ "ໝວດ" (ເບິ່ງທຸກໝວດໃນໜ້າດຽວ) + ຫົວຂໍ້ແຕ່ລະໝວດຍ່ອຍ ===== */
 function custToolsHTML(){var v=(document.getElementById('search')||{}).value||'';
@@ -4688,8 +4693,8 @@ function custCatSheet(){var M=MSRC(),h='<h2>ເລືອກໝວດ</h2><div cl
  openModal(h+'</div><div class="modal-btns"><button class="btn-cancel" onclick="closeModal()">ປິດ</button></div>');}
 function custPickCat(ci,ki){var M=MSRC(),cs=Object.keys(M),c=cs[ci];if(!c)return;state.activeCat=c;state.activeSub=null;if(ki>=0){var ks=Object.keys(M[c]||{});state.activeSub=ks[ki]||null;}
  var i=document.getElementById('search');if(i)i.value='';closeModal();var bs=document.querySelectorAll('.cats .cat');for(var j=0;j<bs.length;j++)bs[j].classList.toggle('active',bs[j].getAttribute('data-cat')===c);renderSubcats();renderProducts();try{window.scrollTo(0,0);}catch(e){}}
-function renderSubcats(){const M=MSRC();if(!M[state.activeCat])state.activeCat=Object.keys(M)[0];const subs=Object.keys(M[state.activeCat]||{});if(bizCur()==='medical'&&subs.length<=1){state.activeSub=null;var _se=document.getElementById('subcats');if(_se)_se.innerHTML='';return;}
- var M0=M[state.activeCat]||{},nAll=Object.keys(M0).reduce(function(a,k){return a+(M0[k]||[]).length;},0);
+function renderSubcats(){const M=MSRC();catFix(M);const subs=Object.keys(catSubsOf(M));if(bizCur()==='medical'&&subs.length<=1){state.activeSub=null;var _se=document.getElementById('subcats');if(_se)_se.innerHTML='';return;}
+ var M0=catSubsOf(M),nAll=Object.keys(M0).reduce(function(a,k){return a+(M0[k]||[]).length;},0);
  var subHTML=`<button class="subcat ${!state.activeSub?'active':''}" onclick="state.activeSub=null;renderSubcats();renderProducts()">${catIcon('ທັງໝົດ',18)}ທັງໝົດ<small>${nAll}</small></button>`+
   subs.map(s=>`<button class="subcat ${s===state.activeSub?'active':''}" onclick="state.activeSub='${s.replace(/'/g,"\\'")}';renderSubcats();renderProducts()">${catIcon(s,18)}${s}<small>${(M0[s]||[]).length}</small></button>`).join('');
  var tools=
@@ -4781,7 +4786,7 @@ function grpPick(code){var v=findMenu(code);closeModal();if(v)addItem(v);}
 var _hot=null,_hotT=0;
 function hotSet(){if(_hot&&Date.now()-_hotT<60000)return _hot;var c={},since=Date.now()-14*86400000;(state.bills||[]).forEach(function(b){if(b.voided||(b.ts||0)<since)return;(b.items||[]).forEach(function(i){c[i.code]=(c[i.code]||0)+(+i.qty||0);});});_hot={};Object.keys(c).sort(function(x,y){return c[y]-c[x];}).slice(0,6).forEach(function(k){if(c[k]>=3)_hot[k]=1;});_hotT=Date.now();return _hot;}
 function ciImg(it){var u='';try{u=menuImgFor(it.code);}catch(e){}return u?'<img class="ci-img" src="'+u+'" alt="" loading="lazy" onerror="this.outerHTML=\'<span class=&quot;ci-img ph&quot;></span>\'">':'<span class="ci-img ph"></span>';}
-function renderProducts(){const q=(document.getElementById('search')?.value||'').toLowerCase();let items=[];const M=MSRC();if(!M[state.activeCat])state.activeCat=Object.keys(M)[0];const subs=M[state.activeCat]||{};
+function renderProducts(){const q=(document.getElementById('search')?.value||'').toLowerCase();let items=[];const M=MSRC();catFix(M);const subs=catSubsOf(M);
  var _cs=isCust(),_seg=_cs&&!q&&!state.activeSub&&Object.keys(subs).length>1;
  if(_cs&&q){Object.keys(M).forEach(function(c){Object.keys(M[c]||{}).forEach(function(s){items=items.concat(M[c][s]||[]);});});}
  else Object.keys(subs).forEach(s=>{if(!state.activeSub||state.activeSub===s){if(_seg&&(subs[s]||[]).length)items.push({__h:s,__n:(subs[s]||[]).length});items=items.concat(subs[s]);}});
