@@ -10664,7 +10664,7 @@ BIZ.mart={name:'ST Mart (ຮ້ານຄ້າ / ມິນິມາດ)',ico:'�
 /* ===== ST Jewelry: ໃຊ້ລະບົບ ST Mart (ສະແກນ, ສະຕ໋ອກ, ຂາຍ) + ຂໍ້ມູນເຄື່ອງປະດັບລາຍຊິ້ນ (state.martKind='jewelry') ===== */
 BIZ.jewelry=Object.assign({},BIZ.mart,{name:'ST Jewelry (ຮ້ານເຄື່ອງປະດັບ)',ico:'💍',desc:'ເຄື່ອງປະດັບລາຄາຄົງທີ່ — ລະຫັດ/ບາໂຄດປະຈຳຊິ້ນ, ວັດສະດຸ, ນ້ຳໜັກ, ຫີນ, ຂະໜາດ, ພິມໃບຮັບປະກັນໃຫ້ລູກຄ້າ',
  labels:Object.assign({},BIZ.mart.labels,{owner:'ເຈົ້າຂອງຮ້ານ',manager:'ຜູ້ຈັດການຮ້ານ',cashier:'ພະນັກງານຂາຍ',kitchen:'ນາຍທຶນ (ເບິ່ງຢ່າງດຽວ)'}),
- navNames:{menu:'ຂາຍເຄື່ອງປະດັບ',mprod:'ສິນຄ້າລາຍຊິ້ນ',stock:'ສະຕ໋ອກເຄື່ອງປະດັບ',history:'ປະຫວັດການຂາຍ'},tables:['ເຄົາເຕີ 1','ເຄົາເຕີ 2']});
+ navNames:{menu:'ຂາຍເຄື່ອງປະດັບ',mprod:'ຈັດການສິນຄ້າ',stock:'ສະຕ໋ອກເຄື່ອງປະດັບ',history:'ປະຫວັດການຂາຍ'},tables:['ເຄົາເຕີ 1','ເຄົາເຕີ 2']});
 function isJewel(){return !!(state&&state.martKind==='jewelry'&&bizCur()==='mart');}
 function bizDef(){return isJewel()?BIZ.jewelry:BIZ[bizCur()];}
 var JEWEL_WORDS=[[/Jewelry POS/g,'Jewelry POS'],[/Mini-mart & Retail POS/g,'Jewelry POS']];
