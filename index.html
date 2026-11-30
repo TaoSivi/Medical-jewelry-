@@ -10757,6 +10757,19 @@ function jwiCSS(){if(document.getElementById('jwiCss'))return;var st=document.cr
  '.jwi-top5 div{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line)}.jwi-top5 div:last-child{border:0}.jwi-top5 .m{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;font-weight:800;background:#eaf5f4;color:var(--tiff-deep);flex:none}'+
  '.jwi-top5 span{flex:1;min-width:0;font-size:13px}.jwi-top5 span small{display:block;color:var(--muted)}.jwi-top5 b{font-variant-numeric:tabular-nums}'+
  '.jwi-empty{color:var(--muted);font-size:13px;text-align:center;padding:18px 0}.jwi-note{color:var(--muted);font-size:12px;margin-top:14px;line-height:1.6}'+
+ '.jwc-2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}@media(max-width:720px){.jwc-2{grid-template-columns:1fr}}'+
+ '.jwc-card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px;box-shadow:var(--sh-1);min-width:0;animation:jwiIn .55s cubic-bezier(.2,.8,.2,1) both}.jwc-card:nth-child(2){animation-delay:.12s}'+
+ '.jwc-hd{display:flex;gap:10px;align-items:center;margin-bottom:14px}.jwc-hd b{display:block;font-size:16px;font-weight:800;white-space:nowrap}.jwc-hd small{color:var(--muted);font-size:12px}'+
+ '.jwc-ic{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;flex:none;box-shadow:0 6px 14px rgba(10,126,122,.25)}'+
+ '.jwc-lb{font-size:13px;color:var(--muted);font-weight:600}.jwc-big{font-size:30px;font-weight:900;letter-spacing:-.5px;line-height:1.15;margin:2px 0 10px;font-variant-numeric:tabular-nums}.jwc-big small{font-size:14px;font-weight:700;color:var(--muted)}'+
+ '.jwc-bar{display:flex;height:12px;border-radius:8px;overflow:hidden;background:#eaf5f4}.jwc-bar i{display:block;height:100%;transform-origin:left;animation:jwiGrow 1s cubic-bezier(.2,.8,.2,1) both}'+
+ '.jwc-chs{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:8px;font-size:12px;color:var(--muted)}.jwc-ch{display:inline-flex;align-items:center;gap:5px}.jwc-ch em{width:9px;height:9px;border-radius:3px}.jwc-ch b{color:var(--ink)}'+
+ '.jwc-empty{font-size:12px;color:var(--muted);margin-top:6px}.jwc-draw{margin-top:8px;font-size:12px;color:#b45309}'+
+ '.jwc-sh{display:flex;gap:14px;align-items:center;margin-top:14px;padding-top:14px;border-top:1px dashed var(--line)}'+
+ '.jwc-ring{--p:0;width:82px;height:82px;flex:none;border-radius:50%;background:conic-gradient(#0ABAB5 calc(var(--p)*1%),#eaf5f4 0);display:grid;place-items:center;animation:jwiSpin .9s cubic-bezier(.2,.8,.2,1) both}'+
+ '.jwc-ring>div{width:62px;height:62px;border-radius:50%;background:var(--card);display:grid;place-items:center;align-content:center;text-align:center}.jwc-ring b{font-size:17px;font-weight:900;line-height:1}.jwc-ring small{font-size:10px;color:var(--muted)}'+
+ '.jwc-shx{flex:1;min-width:0}.jwc-shx .r{display:flex;justify-content:space-between;gap:8px;font-size:13px;padding:3px 0}.jwc-shx .r b{font-variant-numeric:tabular-nums}'+
+ '.jwc-owe{margin-top:4px;padding:7px 10px!important;border-radius:12px;font-weight:700}.jwc-owe.due{background:#fff7ed;color:#c2410c}.jwc-owe.ok{background:#ecfdf5;color:#047857}.jwc-nt{display:block;margin-top:6px;font-size:11px;color:var(--muted)}'+
  '@keyframes jwiIn{from{opacity:0;transform:translateY(14px)}}@keyframes jwiGrow{from{transform:scaleX(0)}}@keyframes jwiUp{from{transform:scaleY(0)}}@keyframes jwiSpin{from{opacity:0;transform:rotate(-120deg) scale(.7)}}'+
  '@media(max-width:900px){.jwi-grid{grid-template-columns:repeat(2,1fr)}.jwi-2,.jwi-3{grid-template-columns:1fr}}@media(max-width:640px){.jwi-hero{grid-template-columns:1fr;padding:18px}.jwi{padding:10px 12px 90px}.jwi-k b{font-size:18px}}'+
  '@media(prefers-reduced-motion:reduce){.jwi *,.jwi>*{animation:none!important}}';document.head.appendChild(st);}
@@ -10938,18 +10951,26 @@ function jwCloseSave(mon){var C=state.jwClose||(state.jwClose={});if(C[mon])retu
 function jwReopen(mon){if(!isOwner())return;var C=state.jwClose||{};if(!C[mon])return;if(Object.keys(C).some(function(k){return k>mon;})){toast('ເປີດຄືນໄດ້ສະເພາະເດືອນທີ່ປິດຫຼ້າສຸດ');return;}
  if(!confirm('ເປີດງວດ '+mon+' ຄືນ? ຕົວເລກສ່ວນແບ່ງຂອງເດືອນນີ້ຈະຖືກລຶບ ແລະ ຄິດໃໝ່ຕອນປິດອີກເທື່ອ'))return;delete C[mon];logOrder('ເປີດງວດຄືນ',mon,'');save();render();}
 function jwCapTop(){var S=jwCapSum(),c=jwCfg(),t=function(w){return w.cash+w.goods+w.equip-w.draw;},a=S.inv,b=S.op,g=a.goods+b.goods,e=a.equip+b.equip,m=a.cash+b.cash,d=a.draw+b.draw,T=t(a)+t(b);
- return '<div class="jwi-p" style="margin-bottom:12px"><h3><span style="display:flex;gap:7px;align-items:center">'+jwiI('bank','var(--tiff-deep)',18)+'ທຶນທີ່ລົງໄປທັງໝົດ</span><b style="font-size:1.25em">'+KIP(T)+' ກີບ</b></h3>'+
+ return '<div class="jwi-p" style="margin-bottom:12px"><h3><span style="display:flex;gap:7px;align-items:center">'+jwiI('bank','var(--tiff-deep)',18)+'ທຶນທີ່ລົງໄປທັງໝົດ</span><b style="font-size:1.25em"><span data-n="'+T+'">'+KIP(T)+'</span> ກີບ</b></h3>'+
   '<div style="font-size:13px;color:var(--muted);line-height:1.7">ເງິນສົດ '+KIP(m)+' · ສິນຄ້າ '+KIP(g)+' · ອຸປະກອນ '+KIP(e)+(d?' · ຖອນຄືນ −'+KIP(d):'')+'<br>'+cesc(c.inv)+' '+KIP(t(a))+' · '+cesc(c.op)+' '+KIP(t(b))+'</div></div>';}
 function jwCapHTML(rg){var c=jwCfg(),S=jwCapSum(),own=isOwner(),mon=rg[0].slice(0,7),C=state.jwClose||{};
  var full=rg[0].slice(8)==='01'&&rg[0].slice(0,7)===rg[1].slice(0,7)&&rg[1]===ymd(new Date(+mon.slice(0,4),+mon.slice(5),0).getTime())&&rg[1]<ymd(Date.now());
- var card=function(w,nm,ic){var s=S[w],tot=s.cash+s.goods+s.equip,owed=s.earned-s.share;return '<div class="jwi-p"><h3><span style="display:flex;gap:7px;align-items:center">'+jwiI(ic,'var(--tiff-deep)',18)+cesc(nm)+'</span><small>ສະສົມທັງໝົດ</small></h3>'+
-  '<div class="jwi-row"><div class="t"><span>ລົງທຶນ</span><b>'+KIP(tot)+'</b></div><div style="font-size:12px;color:var(--muted)">ເງິນ '+KIP(s.cash)+' · ສິນຄ້າ '+KIP(s.goods)+' · ອຸປະກອນ '+KIP(s.equip)+(s.draw?' · ຖອນຄືນ '+KIP(s.draw):'')+'</div></div>'+
-  '<div class="jwi-row"><div class="t"><span>ສ່ວນແບ່ງທີ່ໄດ້ (ເດືອນທີ່ປິດແລ້ວ)</span><b>'+KIP(s.earned)+'</b></div></div><div class="jwi-row"><div class="t"><span>ຈ່າຍແລ້ວ</span><b>'+KIP(s.share)+'</b></div><div class="jwi-tr"><i style="width:'+(s.earned?Math.min(100,Math.round(s.share/s.earned*100)):0)+'%;background:var(--tiff)"></i></div></div>'+
-  '<div class="jwi-row"><div class="t"><span><b>ຄ້າງຈ່າຍ</b></span><b style="color:'+(owed>0?'var(--orange)':'var(--green)')+'">'+KIP(owed)+'</b></div></div></div>';};
+ var card=function(w,nm,ic,hue){var s=S[w],tot=s.cash+s.goods+s.equip,owed=s.earned-s.share,pp=s.earned?Math.min(100,Math.round(s.share/s.earned*100)):(s.share>0?100:0);
+  var seg=function(v,col){return v>0?'<i style="width:'+(v/tot*100)+'%;background:'+col+'"></i>':'';},chip=function(col,lb,v){return '<span class="jwc-ch"><em style="background:'+col+'"></em>'+lb+' <b>'+KIP(v)+'</b></span>';};
+  return '<div class="jwc-card"><div class="jwc-hd"><span class="jwc-ic" style="background:'+hue+'">'+jwiI(ic,'#fff',20)+'</span><div><b>'+cesc(nm)+'</b><small>ຍອດສະສົມທັງໝົດ</small></div></div>'+
+   '<div class="jwc-lb">💰 ລົງທຶນໄປແລ້ວ</div><div class="jwc-big"><span data-n="'+tot+'">'+KIP(tot)+'</span> <small>ກີບ</small></div>'+
+   (tot>0?'<div class="jwc-bar">'+seg(s.cash,'#0ABAB5')+seg(s.goods,'#f59e0b')+seg(s.equip,'#8b5cf6')+'</div><div class="jwc-chs">'+chip('#0ABAB5','ເງິນສົດ',s.cash)+chip('#f59e0b','ສິນຄ້າ',s.goods)+chip('#8b5cf6','ອຸປະກອນ',s.equip)+'</div>'
+    :'<div class="jwc-bar"></div><div class="jwc-empty">ຍັງບໍ່ໄດ້ບັນທຶກທຶນ</div>')+
+   (s.draw?'<div class="jwc-draw">↩ ຖອນທຶນຄືນແລ້ວ <b>'+KIP(s.draw)+'</b> ກີບ</div>':'')+
+   '<div class="jwc-sh"><div class="jwc-ring" style="--p:'+pp+'"><div><b>'+pp+'%</b><small>ຈ່າຍແລ້ວ</small></div></div><div class="jwc-shx">'+
+    '<div class="r"><span>🎁 ສ່ວນແບ່ງທີ່ໄດ້</span><b data-n="'+s.earned+'">'+KIP(s.earned)+'</b></div>'+
+    '<div class="r"><span>✅ ຈ່າຍໃຫ້ແລ້ວ</span><b data-n="'+s.share+'">'+KIP(s.share)+'</b></div>'+
+    '<div class="r jwc-owe '+(owed>0?'due':'ok')+'"><span>'+(owed>0?'⏳ ຍັງຄ້າງຈ່າຍ':owed<0?'💸 ຈ່າຍລ່ວງໜ້າ':'✔ ບໍ່ມີຄ້າງ')+'</span><b data-n="'+Math.abs(owed)+'">'+KIP(Math.abs(owed))+'</b></div>'+
+    '<small class="jwc-nt">ນັບສະເພາະເດືອນທີ່ປິດງວດແລ້ວ</small></div></div></div>';};
  var L=(state.jwCap||[]).slice().sort(function(a,b){return b.ts-a.ts;}).slice(0,15);
  return '<div class="jwi-top" style="margin-top:18px"><div><h2 style="font-size:18px;display:flex;align-items:center;gap:8px">'+jwiI('bank','var(--tiff-deep)',20)+'ທຶນ ແລະ ສ່ວນແບ່ງ</h2><small>ນາຍທຶນ ແລະ ຜູ້ບໍລິຫານ · ຍອດສະສົມ</small></div>'+
    '<div class="jwi-seg">'+(own?'<button onclick="jwCapOpen()">+ ບັນທຶກທຶນ / ຈ່າຍສ່ວນແບ່ງ</button>':'')+(full?(C[mon]?'<span class="jwi-pill jwi-up">ປິດງວດ '+mon+' ແລ້ວ</span>'+(own?'<button onclick="jwReopen(\''+mon+'\')">ເປີດງວດຄືນ</button>':''):(own?'<button class="on" onclick="jwCloseMonth(\''+mon+'\')">ປິດງວດ '+mon+'</button>':'<span class="jwi-pill">ງວດ '+mon+' ຍັງບໍ່ປິດ</span>')):'')+'</div></div>'+
-  '<div class="jwi-2" style="grid-template-columns:1fr 1fr">'+card('inv',c.inv,'brief')+card('op',c.op,'user')+'</div>'+
+  '<div class="jwc-2">'+card('inv',c.inv,'brief','linear-gradient(135deg,#0A7E7A,#0ABAB5)')+card('op',c.op,'user','linear-gradient(135deg,#7c3aed,#a78bfa)')+'</div>'+
   (L.length?'<div class="jwi-p" style="margin-top:12px;overflow:auto"><h3>ລາຍການຫຼ້າສຸດ</h3><table class="tbl"><tbody>'+L.map(function(x){return '<tr style="'+(x.void?'opacity:.45;text-decoration:line-through':'')+'"><td>'+ymd(x.ts)+'</td><td>'+JW_CAP_K[x.kind]+'</td><td>'+cesc(x.who==='op'?c.op:c.inv)+'</td><td>'+cesc(JW_VIA[x.via]||x.via)+'</td><td>'+cesc(x.note||'')+'</td><td class="r"><b>'+KIP(x.amt)+'</b></td><td>'+(own&&!x.void?'<button class="btn-sm ghost" onclick="jwCapVoid(\''+x.id+'\')">ຍົກເລີກ</button>':'')+'</td></tr>';}).join('')+'</tbody></table></div>':'');}
 /* ===== ຂາຍອອນລາຍ: ຂໍ້ມູນຜູ້ຮັບ + ໃບຈ່າໜ້າກ່ອງ (ຮ້ານເຄື່ອງປະດັບ) ===== */
 var SHIP_COURIERS=['ອານຸສິດ','HAL','ມີໄຊ','ຮຸ່ງອາລຸນ','ສົ່ງເອງ / Rider','ອື່ນໆ'],SHIP_CH=['TikTok','Facebook','WhatsApp / LINE','ໜ້າຮ້ານ'];
