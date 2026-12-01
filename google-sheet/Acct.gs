@@ -79,11 +79,20 @@ function acctStock_(st) {
     else v += Math.max(0, +it.stock || 0) * c; });
   return Math.round(v);
 }
+/* ລາຍການສິນຄ້າ (ໃຫ້ ERP ສ້າງ/ອັບເດດລາຍການຂອງຕົນເອງ: ລະຫັດ, ຊື່, ຕົ້ນທຶນ, ລາຄາຂາຍ) — ອ່ານຢ່າງດຽວ, ບໍ່ມີຮູບ/ລູກຄ້າ */
+function acctItems_(st) {
+  var ing = st.ingredients || {}, price = {}, out = [];
+  (function walk(c) { Object.keys(c || {}).forEach(function (g) { var sub = c[g]; Object.keys(sub || {}).forEach(function (s2) { (sub[s2] || []).forEach(function (m) { if (m && m.c && m.p != null) price[m.c] = +m.p || 0; }); }); }); })(st.catalog);
+  Object.keys(ing).forEach(function (k) { var it = ing[k]; if (!it || out.length >= 3000) return;
+    var qty = 0; if (it.locs && Object.keys(it.locs).length) Object.keys(it.locs).forEach(function (l) { qty += +it.locs[l] || 0; }); else qty = +it.stock || 0;
+    out.push({ code: String(it.code || k), name: String(it.name || k), unit: String(it.unit || 'ອັນ'), cost: Math.round(+it.cost || 0), price: Math.round(price[k] || 0), qty: qty }); });
+  return out;
+}
 function hqAcct_(q, stateJson) {
   var from = String(q.from || ''), to = String(q.to || ''), ok = function (d) { return /^\d{4}-\d{2}-\d{2}$/.test(d); };
   if (!ok(from) || !ok(to) || from > to) return { ok: false, err: 'date' };
   if ((Date.parse(to) - Date.parse(from)) / 86400000 > 93) return { ok: false, err: 'range' };
   var s = stateJson !== undefined ? stateJson : getState_(), st = s ? JSON.parse(s) : {};
-  var br = { id: 'b1', name: st.shopName || 'ST Jewelry', type: 'branch', shop: st.shopName || '', svcPct: +st.serviceChargePct || 0, vatPct: +st.vatPct || 0, openShift: !!st.curShift, stockValue: acctStock_(st), days: acctDays_(st, from, to) };
+  var br = { id: 'b1', name: st.shopName || 'ST Jewelry', type: 'branch', shop: st.shopName || '', svcPct: +st.serviceChargePct || 0, vatPct: +st.vatPct || 0, openShift: !!st.curShift, stockValue: acctStock_(st), items: acctItems_(st), days: acctDays_(st, from, to) };
   return { ok: true, v: ACCT_V, from: from, to: to, today: acctDayKey_(Date.now()), at: Date.now(), branches: [br] };
 }
