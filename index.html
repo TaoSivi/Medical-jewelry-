@@ -11005,12 +11005,20 @@ function jwCapHTML(rg){var c=jwCfg(),S=jwCapSum(),own=isOwner(),mon=rg[0].slice(
   (L.length?'<div class="jwi-p" style="margin-top:12px;overflow:auto"><h3>ລາຍການຫຼ້າສຸດ</h3><table class="tbl"><tbody>'+L.map(function(x){return '<tr style="'+(x.void?'opacity:.45;text-decoration:line-through':'')+'"><td>'+ymd(x.ts)+'</td><td>'+JW_CAP_K[x.kind]+'</td><td>'+cesc(x.who==='op'?c.op:c.inv)+'</td><td>'+cesc(JW_VIA[x.via]||x.via)+'</td><td>'+cesc(x.note||'')+(((x.items||[]).length||x.img)?'<div class="jcp-th" onclick="jwCapView(\''+x.id+'\')">'+(x.items||[]).slice(0,5).map(function(p){var u=jwIngPic(p.c);return u?'<img src="'+u+'" alt="">':'';}).join('')+(x.img?'<img src="'+x.img+'" alt="" class="doc">':'')+'<span>ເບິ່ງ ›</span></div>':'')+'</td><td class="r"><b>'+KIP(x.amt)+'</b></td><td>'+(own&&!x.void?'<button class="btn-sm ghost" onclick="jwCapVoid(\''+x.id+'\')">ຍົກເລີກ</button>':'')+'</td></tr>';}).join('')+'</tbody></table></div>':'');}
 /* ===== ຂາຍອອນລາຍ: ຂໍ້ມູນຜູ້ຮັບ + ໃບຈ່າໜ້າກ່ອງ (ຮ້ານເຄື່ອງປະດັບ) ===== */
 var SHIP_COURIERS=['ອານຸສິດ','HAL','ມີໄຊ','ຮຸ່ງອາລຸນ','ສົ່ງເອງ / Rider','ອື່ນໆ'],SHIP_CH=['TikTok','Facebook','WhatsApp / LINE','ໜ້າຮ້ານ'];
+/* ຜູ້ໃຊ້ທົ່ວໄປເພີ່ມບໍລິສັດຂົນສົ່ງ / ຊ່ອງທາງຂາຍ ເອງໄດ້ ດ້ວຍປຸ່ມ ＋ (ເກັບໃນ state.shipExtra, ໃຊ້ຮ່ວມກັນທຸກເຄື່ອງ) */
+function shipOpts(k){var base=k==='ch'?SHIP_CH:SHIP_COURIERS,ex=(state.shipExtra&&state.shipExtra[k])||[];return base.concat(ex.filter(function(x){return base.indexOf(x)<0;}));}
+function shipAdd(k){var nm=pmt(k==='ch'?'ຊື່ຊ່ອງທາງຂາຍໃໝ່ (ເຊັ່ນ Shopee, Instagram)':'ຊື່ບໍລິສັດຂົນສົ່ງໃໝ່ (ເຊັ່ນ ແອັກເພຣສ, ນະຄອນຫຼວງ)','',function(){shipAdd(k)});
+ nm=String(nm||'').replace(/[<>]/g,'').replace(/\s+/g,' ').trim().slice(0,40);if(!nm)return;
+ if(!state.shipExtra)state.shipExtra={};if(!state.shipExtra[k])state.shipExtra[k]=[];
+ var hit=shipOpts(k).filter(function(x){return x.toLowerCase()===nm.toLowerCase();})[0],isNew=!hit;
+ if(isNew){if(state.shipExtra[k].length>=30){toast('ເພີ່ມໄດ້ສູງສຸດ 30 ລາຍການ');return;}state.shipExtra[k].push(nm);hit=nm;save();}
+ if(payState&&payState.ship)payState.ship[k]=hit;renderPayment();toast(isNew?'ເພີ່ມ "'+nm+'" ແລ້ວ':'ມີ "'+hit+'" ຢູ່ແລ້ວ — ເລືອກໃຫ້ແລ້ວ');}
 function shipPayHTML(mem){if(!(typeof isJewel==='function'&&isJewel()))return '';var sh=payState.ship;
  if(!sh||!sh.on)return '<div class="p2-links" style="margin-bottom:8px"><button onclick="shipToggle(1)">📦 ຂາຍອອນລາຍ / ຈັດສົ່ງ</button></div>';
- var sel=function(k,arr){return '<select onchange="shipSet(\''+k+'\',this.value)" style="flex:1;min-width:0">'+arr.map(function(x){return '<option'+(sh[k]===x?' selected':'')+'>'+cesc(x)+'</option>';}).join('')+'</select>';};
+ var sel=function(k){var arr=shipOpts(k);return '<div style="display:flex;flex:1;min-width:0;gap:4px"><select onchange="shipSet(\''+k+'\',this.value)" style="flex:1;min-width:0">'+arr.map(function(x){return '<option'+(sh[k]===x?' selected':'')+'>'+cesc(x)+'</option>';}).join('')+'</select><button type="button" class="btn-sm" onclick="shipAdd(\''+k+'\')" title="ເພີ່ມ" style="flex:none;padding:0 10px;font-size:18px;line-height:1">＋</button></div>';};
  var inp=function(k,ph,type,extra){return '<input id="sh_'+k+'" type="'+(type||'text')+'" value="'+aesc(sh[k]||'')+'" placeholder="'+aesc(ph)+'" oninput="shipSet(\''+k+'\',this.value)"'+(extra||'')+' style="width:100%;margin-top:5px">';};
  return '<div class="p2-box" data-notr style="margin-bottom:8px"><div class="p2-lbl" style="display:flex;justify-content:space-between;align-items:center">📦 ຂາຍອອນລາຍ — ຜູ້ຮັບ <button class="btn-sm" onclick="shipToggle(0)" style="background:var(--muted)">ເອົາອອກ</button></div>'+
-  '<div style="display:flex;gap:6px">'+sel('ch',SHIP_CH)+sel('courier',SHIP_COURIERS)+'</div>'+
+  '<div style="display:flex;gap:6px">'+sel('ch')+sel('courier')+'</div>'+
   inp('phone','ເບີໂທຜູ້ຮັບ *','tel',' inputmode="tel" onchange="shipFillByPhone()"')+inp('name','ຊື່ຜູ້ຮັບ *')+
   '<textarea id="sh_addr" rows="2" placeholder="ບ້ານ, ເມືອງ, ແຂວງ / ສາຂາຂົນສົ່ງ *" oninput="shipSet(\'addr\',this.value)" style="width:100%;margin-top:5px">'+cesc(sh.addr||'')+'</textarea>'+
   inp('note','ໝາຍເຫດ (ບໍ່ບັງຄັບ) — ເຊັ່ນ ລະວັງແຕກ, ໂທກ່ອນສົ່ງ')+
