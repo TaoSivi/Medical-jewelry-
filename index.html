@@ -11005,12 +11005,18 @@ function jwCapHTML(rg){var c=jwCfg(),S=jwCapSum(),own=isOwner(),mon=rg[0].slice(
   (L.length?'<div class="jwi-p" style="margin-top:12px;overflow:auto"><h3>ລາຍການຫຼ້າສຸດ</h3><table class="tbl"><tbody>'+L.map(function(x){return '<tr style="'+(x.void?'opacity:.45;text-decoration:line-through':'')+'"><td>'+ymd(x.ts)+'</td><td>'+JW_CAP_K[x.kind]+'</td><td>'+cesc(x.who==='op'?c.op:c.inv)+'</td><td>'+cesc(JW_VIA[x.via]||x.via)+'</td><td>'+cesc(x.note||'')+(((x.items||[]).length||x.img)?'<div class="jcp-th" onclick="jwCapView(\''+x.id+'\')">'+(x.items||[]).slice(0,5).map(function(p){var u=jwIngPic(p.c);return u?'<img src="'+u+'" alt="">':'';}).join('')+(x.img?'<img src="'+x.img+'" alt="" class="doc">':'')+'<span>ເບິ່ງ ›</span></div>':'')+'</td><td class="r"><b>'+KIP(x.amt)+'</b></td><td>'+(own&&!x.void?'<button class="btn-sm ghost" onclick="jwCapVoid(\''+x.id+'\')">ຍົກເລີກ</button>':'')+'</td></tr>';}).join('')+'</tbody></table></div>':'');}
 /* ===== ອຸປະກອນ & ເຄື່ອງໃຊ້ (ຕົວຕິດຕາມ ບໍ່ມີລາຄາ ບໍ່ລົງບັນຊີ — ຕ່ຳກວ່າ 2 ລ້ານກີບ/ຊິ້ນ ERP ລົງເປັນຄ່າໃຊ້ຈ່າຍ 606.01) =====
    ຂໍ້ມູນ: state.jwEquip = [{id,ts,name,qty,note,by,void}] · ບໍ່ເຂົ້າຕົ້ນທຶນ/ກຳໄລ/ERP */
-function jwEquipInit(){var v=+state.jwEquipSeedV||(state.jwEquipSeeded?1:0);if(v>=2)return;state.jwEquipSeedV=2;if(!Array.isArray(state.jwEquip))state.jwEquip=[];
+function jwEquipInit(){var v=+state.jwEquipSeedV||(state.jwEquipSeeded?1:0);if(v>=3)return;state.jwEquipSeedV=3;if(!Array.isArray(state.jwEquip))state.jwEquip=[];
  var t=new Date('2026-12-06T12:00:00').getTime(),add=function(k,n,q,nt){if(!state.jwEquip.some(function(x){return x.id===k;}))state.jwEquip.push({id:k,ts:t,name:n,qty:q,note:nt,by:'ລະບົບ'});};
  if(v<1){add('eq_seed1a','ຊັ້ນວາງໂຊ້ເຄື່ອງປະດັບ ຮູບນາງແບບ ສີດຳ 25 ຊມ.',12,'ສັ່ງຊື້ Taobao · ERP: JE-2026-0011');
   add('eq_seed1b','ຂາຕັ້ງກ້ອງ/ໂທລະສັບ 3 ຂາ',1,'ສັ່ງຊື້ Taobao · ERP: JE-2026-0012');}
  add('eq_seed2a','ໄຟ LED ພົກພາ ຂະໜາດນ້ອຍ (ໄຟຄີບ RGB)',1,'ສັ່ງຊື້ Taobao · ERP: JE-2026-0013');
  add('eq_seed2b','ທີ່ວາງກຳໄລຂໍ້ມື ແບບ C ຂອບທອງ ສີຂາວ',20,'ສັ່ງຊື້ Taobao · ERP: JE-2026-0014');
+ if(v<3){add('eq_seed3a','ທີ່ວາງກຳໄລຂໍ້ມື ແບບ C ຂອບທອງ ສີຂາວ (ໃບທີ 2)',20,'ສັ່ງຊື້ Taobao · ERP: JE-2026-0015');
+  add('eq_seed3b','ຂາຕັ້ງກຳໄລຂໍ້ມືໃສ ຮູບຕົວ U (ອາຄຣີລິກ)',30,'ສັ່ງຊື້ Taobao · ERP: JE-2026-0016');
+  /* ກ່ອງກຳມະຫຍີ່ດຳໃສ່ສາຍຄໍ: ເປັນວັດຖຸດິບ (ເຂົ້າຕົ້ນທຶນ) ¥153÷50 ≈ 10,725 ກີບ/ອັນ · ERP: JE-2026-0017 (1371.09) — ເພີ່ມໃສ່ສູດສິນຄ້າສາຍຄໍເອງ */
+  if(!state.ingredients)state.ingredients={};
+  if(!state.ingredients.PKBOX01&&!(state.ingDel&&state.ingDel.PKBOX01)){state.ingredients.PKBOX01={addTs:Date.now(),code:'PKBOX01',name:'ກ່ອງກຳມະຫຍີ່ດຳ ໃສ່ສາຍຄໍ',unit:'ອັນ',cat:'ເຄື່ອງໃຊ້',reorder:10,cost:10725,locs:{}};
+   try{addStockAt('PKBOX01',curLoc(),50,'ຮັບເຂົ້າ Taobao','JE-2026-0017');}catch(e){}}}
  save();}
 function jwEquipHTML(){jwEquipInit();var L=(state.jwEquip||[]).filter(function(x){return !x.void;}).sort(function(a,b){return b.ts-a.ts;}),own=isOwner(),pcs=L.reduce(function(s,x){return s+(+x.qty||0);},0);
  return '<div class="jwi-top" style="margin-top:18px"><div><h2 style="font-size:18px">🧰 ອຸປະກອນ &amp; ເຄື່ອງໃຊ້</h2><small>ຕິດຕາມວ່າມີຫຍັງ ຈຳນວນເທົ່າໃດ · ບໍ່ມີລາຄາ · ບໍ່ນັບເຂົ້າຕົ້ນທຶນ ແລະ ບໍ່ລົງບັນຊີ</small></div>'+
