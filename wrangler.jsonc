@@ -1,5 +1,11 @@
 {
   "name": "medical-jewelry",
+  "main": "cloudflare/worker.js",
   "compatibility_date": "2026-12-01",
-  "assets": { "directory": "." }
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": { "directory": "." },
+  "durable_objects": { "bindings": [{ "name": "SHOP", "class_name": "Shop" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Shop"] }],
+  "triggers": { "crons": ["5 * * * *"] },
+  "observability": { "enabled": true }
 }

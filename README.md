@@ -24,3 +24,9 @@
 
 ## ເວັບ (Cloudflare)
 https://medical-jewelry.tao123456789034.workers.dev — push ໃສ່ `main` ແລ້ວ deploy ເອງ. ໄຟລ໌ສາທາລະນະໃໝ່ ຕ້ອງເພີ່ມຊື່ໃນ `.assetsignore`.
+
+### Server ແລະ ຖານຂໍ້ມູນ
+- `cloudflare/worker.js`: `/api` → Durable Object `Shop` (SQLite) ທີ່ແລ່ນ server ຂອງ ST POS. ສຳຮອງອັດຕະໂນມັດທຸກມື້ຫຼັງ 03:00.
+- `cloudflare/server/` ສ້າງອັດຕະໂນມັດ, ຢ່າແກ້ໂດຍກົງ: `node cloudflare/build.js "<ໂຟນເດີ ST POS>"`.
+- ຕ້ອງມີ secrets `API_TOKEN`, `ADMIN_KEY`, `CRON_KEY` ໃນ Cloudflare (ບໍ່ມີ = server ປິດ). ຫ້າມໃສ່ໃນ repo.
+- ຍັງບໍ່ຮອງຮັບ: ສົ່ງ Telegram / WhatsApp ຈາກ server.
