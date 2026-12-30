@@ -21,3 +21,6 @@
 ## ກົດ
 - ຫ້າມໃສ່ຂໍ້ມູນຈິງ (ລູກຄ້າ, ເງິນເດືອນ, ຍອດຂາຍຈິງ), PIN, token, URL ລັບ ໃນ repo ນີ້.
 - ຂໍ້ມູນຮ້ານເກັບໃນ server/ເຄື່ອງຂອງຮ້ານ ບໍ່ແມ່ນໃນ git.
+
+## ເວັບ (Cloudflare)
+https://medical-jewelry.tao123456789034.workers.dev — push ໃສ່ `main` ແລ້ວ deploy ເອງ. ໄຟລ໌ສາທາລະນະໃໝ່ ຕ້ອງເພີ່ມຊື່ໃນ `.assetsignore`.
